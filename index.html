@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dziennik emocji</title>
+<meta name="build" content="2026-12-29 15:58|a7e7a68e4c9f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SOFXzdyYJrUGhTisozvRn6dkNL9uoLi4JEnJa9Z+WZo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EEF1F4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dziennik">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{
+    --bg:#EEF1F4; --surface:#FFFFFF; --line:#D8DEE5;
+    --ink:#20272E; --muted:#6B7480;
+    --v0:#E6EAEE; --v1:#CBD9E5; --v2:#A2BBD3; --v3:#7396BC; --v4:#3F6191;
+    --focus:#1D4ED8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+    font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 72px}
+
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:-8px 0 0}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+  h1{font-size:1.05rem;font-weight:650;letter-spacing:-.01em;margin:0}
+  .histBtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;
+    font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;cursor:pointer}
+  .datebar{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:6px}
+  .nav{flex:0 0 auto;width:42px;height:42px;border:0;border-radius:9px;
+    background:var(--v0);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+  .nav:disabled{opacity:.35;cursor:default}
+  .datefield{flex:1;min-width:0;text-align:center;position:relative}
+  .datefield .day{font-weight:650;font-size:.98rem}
+  .datefield .date{font-size:.8rem;color:var(--muted)}
+  .datefield input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer}
+  .status{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;color:var(--muted);padding:8px 4px 0}
+  .status .warn{color:#9A3412}
+
+  .scale{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:12px;margin:12px 0 16px}
+  .scale p{margin:0 0 9px;font-size:.84rem;color:var(--muted)}
+  .scale ul{margin:0;padding:0;list-style:none}
+  .scale li{display:flex;gap:9px;align-items:center;padding:3px 0;font-size:.87rem}
+  .scale b{flex:0 0 26px;height:26px;border-radius:7px;text-align:center;
+    font-weight:600;font-size:.85rem;line-height:26px}
+
+  .row{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:9px 11px;margin-bottom:8px}
+  .row.done{border-color:#B9C6D4}
+  .name{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:7px}
+  .num{color:var(--muted);font-size:.72rem;min-width:16px}
+  .label{font-weight:520;font-size:.95rem;background:none;border:0;padding:0;
+    font-family:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .label::after{content:" ?";color:var(--muted);font-size:.75rem;vertical-align:super}
+  .label[aria-expanded="true"]::after{content:" ×";vertical-align:baseline}
+  .row input[type=text]{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--line);
+    font:inherit;font-weight:520;font-size:.95rem;color:var(--ink);background:transparent;padding:1px 2px}
+  .row input[type=text]::placeholder{color:var(--muted);font-weight:400}
+  .grow{flex:1}
+  .mini{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:8px;font:inherit;font-size:.74rem;font-weight:600;padding:3px 8px;cursor:pointer;align-self:center}
+  .mini.has{background:var(--v1);color:var(--ink);border-color:var(--v2)}
+  .hint{font-size:.82rem;color:var(--muted);border-left:2px solid var(--v2);
+    padding:2px 0 2px 10px;margin:0 0 9px}
+  .hint span{display:block;margin-bottom:3px}
+  .hint span:last-child{margin-bottom:0}
+  /* Zakładki */
+  .tabs{display:flex;flex:1;min-width:0;background:var(--v0);border-radius:10px;padding:3px;gap:3px}
+  .tabs button{flex:1 1 auto;border:0;background:none;border-radius:8px;font:inherit;font-size:.82rem;font-weight:600;
+    color:var(--muted);padding:7px 6px;cursor:pointer;white-space:nowrap}
+  .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+  .tabs #tabPanel{flex:0 0 auto;position:relative;padding:7px 9px;font-size:.95rem;line-height:1.1}
+  .tabs .dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#C2410C;border:2px solid var(--v0)}
+  /* Panel sterowania */
+  .ustate{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 12px;margin:0 0 12px;
+    background:#F1F5F9;box-shadow:inset 4px 0 0 #64748B}
+  .ustate .ico{font-size:1.25rem;line-height:1.2}
+  .ustate b{display:block;font-size:.93rem;font-weight:650}
+  .ustate small{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+  .ustate.ok{background:#EEF8F1;box-shadow:inset 4px 0 0 #2F7D4A}
+  .ustate.wait{background:#EEF4FB;box-shadow:inset 4px 0 0 #3F6191}
+  .ustate.warn{background:#FFF6EA;box-shadow:inset 4px 0 0 #C77A1B}
+  .ustate.err{background:#FDF0EC;box-shadow:inset 4px 0 0 #B23A1E}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:.84rem}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+  .panel .actions{margin-top:12px}
+  /* Man cave: ciemny warsztat (kolory wykresów sprawdzone walidatorem na tle #121A2B) */
+  body.cave{--bg:#0A0F1A;--surface:#121A2B;--line:#26324A;--ink:#E8EDF5;--muted:#9AA8BF;
+    --v0:#1A2438;--v1:#24324D;--v2:#2F4366;--v3:#4A6A9A;--v4:#6B8FC7;--focus:#5AB0E0}
+  body.cave .status .warn{color:#F59E8B}
+  .hero{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px;border-radius:14px;border:1px solid #2A3A5C;
+    background:radial-gradient(120% 140% at 0% 0%,#1C2A45 0%,#121A2B 55%,#0E1524 100%)}
+  .reactor{flex:0 0 auto;width:92px;height:92px;filter:drop-shadow(0 0 8px rgba(53,152,191,.45))}
+  .hero .k{font-size:.7rem;letter-spacing:.22em;color:#D9A441;font-weight:700}
+  .hero .t{font-size:1.5rem;font-weight:700;color:var(--ink);line-height:1.15}
+  .hero .s{font-size:.8rem;color:var(--muted)}
+  .mlist{display:flex;flex-direction:column;gap:6px}
+  .mi{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .mi .ic{font-size:1.25rem;width:28px;text-align:center}
+  .mi .tx{flex:1;min-width:0}
+  .mi b{display:block;font-weight:600;font-size:.92rem}
+  .mi small{display:block;color:var(--muted);font-size:.76rem}
+  .mi .bx{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid #3A4B6E;display:grid;place-items:center;font-weight:800;color:#0A0F1A}
+  .mi[aria-pressed="true"]{border-color:#7A5A1F;box-shadow:inset 3px 0 0 #C08A2C}
+  .mi[aria-pressed="true"] .bx{background:#C08A2C;border-color:#C08A2C}
+  .mi[aria-pressed="true"] .bx::after{content:"✓"}
+  .mrate{display:flex;gap:6px}
+  .mrate button{flex:1;min-width:0;font:inherit;cursor:pointer;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:9px 2px 7px}
+  .mrate b{display:block;font-size:1.15rem}
+  .mrate small{display:block;font-size:.66rem;color:var(--muted);line-height:1.15}
+  .mrate button[aria-pressed="true"]{background:#C08A2C;border-color:#C08A2C;color:#0A0F1A}
+  .mrate button[aria-pressed="true"] small{color:#0A0F1A}
+  details.panel summary{cursor:pointer;font-weight:600;font-size:.9rem}
+  .lab{display:grid;gap:10px;margin-top:10px;font-size:.86rem}
+  .lab label{display:flex;flex-direction:column;gap:4px}
+  .lab .in{display:flex;gap:6px;align-items:center}
+  .lab input[type=text],.lab select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .lab input[type=text]{flex:1;min-width:0}
+  .lab .chk{flex-direction:row;align-items:flex-start;gap:8px;color:var(--muted)}
+  .rng{display:flex;gap:6px;margin-bottom:10px}
+  .rng button{font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted);background:none;
+    border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .rng button[aria-pressed="true"]{color:var(--ink);background:var(--v0);border-color:var(--v2)}
+  .sumtx{font-size:.84rem;margin:0 0 10px;padding:0;list-style:none}
+  .sumtx li{padding:3px 0}
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+  .chart svg:focus{outline:2px solid var(--focus);outline-offset:2px}
+  .chart .ct{fill:var(--muted);font-size:10px;font-weight:600}
+  .chart .tk{fill:var(--muted);font-size:9px}
+  .chart .vl{fill:var(--ink);font-size:10px;font-weight:600}
+  .chart .gl{stroke:var(--line);stroke-width:1}
+  .chart .cx{stroke:var(--muted);stroke-width:1}
+  .chart .rf{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .tip{position:absolute;top:0;z-index:2;pointer-events:none;background:#0A0F1A;border:1px solid #3A4B6E;color:var(--ink);
+    font-size:.76rem;border-radius:8px;padding:5px 8px;white-space:nowrap;transform:translateX(-50%)}
+  .ctitle{font-size:.8rem;color:var(--muted);margin:12px 0 2px}
+  table.mt{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px;font-variant-numeric:tabular-nums}
+  table.mt th,table.mt td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+  table.mt th{color:var(--muted);font-weight:600}
+  /* Lista ocen: emocje z sytuacji i pasujące do odczuć z ciała */
+  .row.match{border-color:#C77A1B;background:#FFF8EC;box-shadow:inset 4px 0 0 #C77A1B}
+  .row.match::before{content:attr(data-badge);display:block;flex:1 0 100%;color:#8A4B08;font-size:.74rem;font-weight:650;margin-bottom:4px}
+  .row.match.weak{background:var(--surface);box-shadow:inset 2px 0 0 #C77A1B}
+  /* Sytuacje: sytuacja -> myśli -> emocje -> ciało -> zachowanie */
+  .intro{font-size:.84rem;color:var(--muted);margin:0 0 10px;padding:0 4px}
+  .ev{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .ev.open{border-color:var(--v3)}
+  .evsum{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;padding:0;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .evsum .t{color:var(--muted);font-size:.78rem;min-width:38px;padding-top:2px}
+  .evsum .s{flex:1;min-width:0;font-size:.88rem;overflow-wrap:anywhere}
+  .evsum .s small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .evhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .evhead b{font-size:.95rem}
+  .evhead input{font:inherit;font-size:.86rem;border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--ink);background:#FAFBFC}
+  .step{border-left:3px solid var(--v2);padding:2px 0 2px 10px;margin:14px 0 0}
+  .step h3{font-size:.88rem;font-weight:650;margin:0 0 3px;display:flex;align-items:center;gap:7px}
+  .step h3 i{font-style:normal;flex:0 0 22px;height:22px;line-height:22px;border-radius:50%;background:var(--v4);color:#fff;text-align:center;font-size:.74rem}
+  .step > p{font-size:.78rem;color:var(--muted);margin:0 0 6px}
+  .step textarea,.step input[type=text]{display:block;width:100%;border:1px solid var(--line);border-radius:9px;font:inherit;
+    font-size:.88rem;padding:8px 10px;background:#FAFBFC;color:var(--ink)}
+  .step textarea{min-height:58px;resize:vertical}
+  .emos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+  .emo{border:1px solid var(--line);background:#FAFBFC;color:var(--ink);border-radius:18px;font:inherit;font-size:.82rem;padding:6px 11px;cursor:pointer}
+  .emo[aria-pressed="true"]{background:var(--v4);border-color:var(--v4);color:#fff;font-weight:600}
+  .emo[aria-pressed="true"]::before{content:"✓ "}
+  .bodymap{display:flex;gap:10px;align-items:flex-start}
+  .bodymap svg{flex:0 0 46%;max-width:210px;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .rg{fill:#E6EAEE;stroke:#9AA8B6;stroke-width:1.2;cursor:pointer}
+  .rg.on{fill:#F2C48D;stroke:#8A4B08}
+  .rg.typ{stroke:#2F5D3B;stroke-width:2.4;stroke-dasharray:5 3}
+  .rg.sel{stroke:#1D4ED8;stroke-width:3.2;stroke-dasharray:none}
+  .outline{fill:none;stroke:#9AA8B6;stroke-width:1.2;pointer-events:none}
+  .bpanel{flex:1;min-width:0}
+  .bpanel h4{font-size:.88rem;margin:0 0 6px;font-weight:650}
+  .rlist button,.slist button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#FAFBFC;color:var(--ink);
+    border-radius:9px;font:inherit;font-size:.82rem;padding:7px 9px;margin-bottom:5px;cursor:pointer}
+  .rlist button.on{border-color:#C77A1B;background:#FFF8EC;font-weight:600}
+  .slist button[aria-pressed="true"]{background:#8A4B08;border-color:#8A4B08;color:#fff;font-weight:600}
+  .slist button[aria-pressed="true"]::before{content:"✓ "}
+  .back{border:0;background:none;color:var(--focus);font:inherit;font-size:.82rem;font-weight:600;padding:2px 0 8px;cursor:pointer}
+  .legend{font-size:.74rem;color:var(--muted);margin:6px 0 0}
+  .learn{background:#F3F7F3;border-left:3px solid #5E8C6A;border-radius:0 9px 9px 0;padding:8px 11px;margin:8px 0 0;font-size:.82rem}
+  .learn p{margin:0 0 6px}
+  .learn p:last-child{margin:0}
+  .evbar{display:flex;gap:8px;margin-top:14px}
+  .ev.cap{border-color:#C77A1B;border-width:2px}
+  .capt{font-size:.76rem;color:var(--muted);white-space:nowrap}
+  .capn{font-size:.8rem;color:var(--muted);margin:4px 0 10px}
+  .todo{display:inline-block;background:#FFF1D6;color:#8A4B08;border-radius:6px;padding:1px 6px;font-size:.72rem;font-weight:650;margin-left:6px;vertical-align:1px}
+  .bsum{font-size:.84rem;margin:0 0 6px}
+  .bmwrap{margin-top:8px}
+  .emo.sm{font-size:.8rem;padding:4px 10px;margin:0 4px 5px 0}
+  .emo.weak{opacity:.72}
+  .emo.sug{border:2px dashed #C77A1B}
+  .learn .ig{margin:6px 0 8px}
+  /* Infografiki emocji: stały układ */
+  .ig{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);margin:0 0 9px}
+  .igh{display:flex;align-items:center;gap:10px;background:var(--c);color:var(--t);padding:9px 12px}
+  .ige{font-size:2rem;line-height:1}
+  .igh b{display:block;font-size:1.02rem}
+  .igh small{display:block;font-size:.8rem;opacity:.95}
+  .igb{display:flex;gap:10px;padding:6px 12px 0}
+  .igs{flex:0 0 30%;max-width:110px}
+  .igs svg{width:100%;height:auto;display:block}
+  .igs .rg{cursor:default}
+  .igr{flex:1;min-width:0}
+  .igl{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 12px 4px}
+  .igr .igl{margin:4px 0 3px}
+  .igr ul{margin:0 0 4px;padding-left:16px;font-size:.8rem;color:var(--ink)}
+  .igt{font-size:.84rem;font-style:italic;color:var(--ink)}
+  .igi{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;padding:0 12px}
+  .igi div{background:var(--ct);border-radius:9px;padding:7px 6px;text-align:center;font-size:.76rem;line-height:1.25;color:var(--ink)}
+  .igi span{display:block;font-size:1.5rem;line-height:1.2;margin-bottom:3px}
+  .ig .igi:last-child{padding-bottom:12px}
+  .copewrap .more{margin:0 0 8px}
+  .cope{background:#F3F7F3;border-left:3px solid #5E8C6A;border-radius:0 9px 9px 0;padding:8px 11px;margin:0 0 9px;font-size:.86rem}
+  .cope p{margin:0 0 7px}
+  .cope p:last-child{margin-bottom:0}
+  .cope b{display:block;color:#2F5D3B;font-size:.8rem;font-weight:650}
+  .cope .src{color:var(--muted);font-size:.74rem}
+  textarea.cmt{display:block;width:100%;min-height:64px;margin:0 0 9px;padding:8px 10px;border-radius:9px;
+    border:1px solid var(--line);font:inherit;font-size:.88rem;color:var(--ink);background:#FAFBFC;resize:vertical}
+
+  .chips{display:flex;gap:6px}
+  .chips label{flex:1;text-align:center;border-radius:8px;background:var(--v0);
+    color:var(--muted);font-size:.9rem;font-weight:600;padding:9px 0;cursor:pointer;
+    user-select:none;border:1px solid transparent}
+  .chips input{position:absolute;opacity:0;width:0;height:0}
+  .chips input:focus-visible + label{outline:2px solid var(--focus);outline-offset:2px}
+  .chips input:checked + label{color:#fff}
+  .chips input[value="0"]:checked + label{background:var(--v0);color:var(--ink);border-color:#94A2B1}
+  .chips input[value="1"]:checked + label{background:var(--v1);color:var(--ink)}
+  .chips input[value="2"]:checked + label{background:var(--v2);color:var(--ink)}
+  .chips input[value="3"]:checked + label{background:var(--v3)}
+  .chips input[value="4"]:checked + label{background:var(--v4)}
+  @media (min-width:480px){
+    .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .name{margin:0;flex:1;min-width:0}
+    .chips{flex:0 0 auto;width:250px}
+    .hint,.cope,.copewrap,textarea.cmt{flex:1 0 100%;margin:8px 0 0}
+  }
+
+  h2{font-size:.82rem;font-weight:600;color:var(--muted);margin:24px 0 8px 4px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px}
+  .panel h3{font-size:.93rem;margin:0 0 8px;font-weight:620}
+  .steps{margin:0;padding-left:20px;font-size:.87rem}
+  .steps li{margin-bottom:8px}
+  .steps li:last-child{margin-bottom:0}
+  .pairs{font-size:.85rem;color:var(--muted);margin:12px 0 0;padding-left:0;list-style:none}
+  .pairs li{padding:5px 0;border-top:1px solid var(--line)}
+  .ref{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-bottom:8px}
+  .ref h3{font-size:.92rem;margin:0 0 5px;font-weight:600}
+  .ref div{font-size:.84rem;color:var(--muted);margin-bottom:3px}
+  .ref div:last-child{margin-bottom:0}
+  .ref em{font-style:normal;color:var(--ink);font-weight:550}
+
+  .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .btn{flex:1 1 45%;padding:12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;font-weight:550;cursor:pointer}
+  .btn.ghost{color:var(--muted)}
+  .btn.main{background:var(--v4);border-color:var(--v4);color:#fff}
+  .btn:active{background:var(--v0)}
+  .note{font-size:.75rem;color:var(--muted);margin-top:14px;padding:0 4px}
+  [hidden]{display:none !important}
+  header{padding-top:calc(8px + env(safe-area-inset-top))}
+  /* iPhone powiększa ekran przy wpisywaniu w pole z czcionką < 16 px */
+  @supports (-webkit-touch-callout:none){ input,textarea,select{font-size:16px !important} }
+  .isApp .onlyWeb,.isWeb .onlyApp{display:none !important}
+  /* wydruk w przeglądarce (iPhone): raport w tej samej stronie, reszta ukryta */
+  #printArea{display:none}
+  @media print{ body.printing > :not(#printArea){display:none !important} body.printing #printArea{display:block !important} }
+
+  /* Historia / PDF */
+  #hist{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #hist .wrap{padding-top:calc(12px + env(safe-area-inset-top))}
+  .hhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .filters{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;
+    display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;font-size:.84rem}
+  .filters label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:.76rem}
+  .filters input[type=date]{font:inherit;font-size:.9rem;padding:6px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+  .filters .chk{flex-direction:row;align-items:center;gap:6px;font-size:.84rem;color:var(--ink)}
+  #preview{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+  
+  .rep{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#20272E;font-size:14px;line-height:1.4}
+  .rep h1{font-size:20px;margin:0 0 4px}
+  .rep .sum{color:#6B7480;font-size:12px;margin-bottom:14px}
+  .rep section.day{margin:0 0 16px;page-break-inside:auto}
+  .rep section.day h2{font-size:15px;margin:0 0 6px;padding:5px 8px;background:#E6EAEE;border-left:4px solid #3F6191;color:#20272E;break-after:avoid;page-break-after:avoid}
+  .rep .item{padding:5px 8px;border-bottom:1px solid #D8DEE5;break-inside:avoid;page-break-inside:avoid}
+  .rep .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .rep .en{font-weight:650}
+  .rep .sc{color:#3F6191;font-weight:600;font-size:13px}
+  .rep .cm{margin-top:3px;color:#374151;font-size:13px}
+  .rep .rev{margin:6px 0;padding:6px 8px;border:1px solid #D8DEE5;border-left:4px solid #C77A1B;break-inside:avoid;page-break-inside:avoid}
+  .rep .evh{font-weight:650;font-size:13px}
+  .rep .rman{margin:6px 0;padding:6px 8px;border:1px solid #D8DEE5;border-left:4px solid #B8842A;break-inside:avoid;page-break-inside:avoid}
+  @page{margin:14mm}
+</style>
+</head>
+<body>
+<div class="wrap" id="main">
+
+  <header>
+    <div class="top">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabRate" aria-selected="true" aria-controls="pRate">Oceny</button>
+        <button role="tab" id="tabBody" aria-selected="false" aria-controls="pBody" title="Ciało i sytuacje">Ciało</button>
+        <button role="tab" id="tabMan" aria-selected="false" aria-controls="pMan">Man cave</button>
+        <button role="tab" id="tabPanel" aria-selected="false" aria-controls="pPanel" aria-label="Panel sterowania" title="Panel sterowania"><span aria-hidden="true">⚙️</span><i class="dot" id="gearDot" hidden></i></button>
+      </div>
+      <button class="histBtn" id="histBtn" title="Historia / PDF">Historia</button>
+    </div>
+    <div class="datebar" id="datebar">
+      <button class="nav" id="prev" aria-label="Poprzedni dzień">‹</button>
+      <div class="datefield">
+        <div class="day" id="dayName">—</div>
+        <div class="date" id="dayDate">—</div>
+        <input type="date" id="picker" aria-label="Wybierz dzień">
+      </div>
+      <button class="nav" id="next" aria-label="Następny dzień">›</button>
+    </div>
+    <div class="status">
+      <span id="progress">0 z 20 ocenionych</span>
+      <span id="saved"></span>
+    </div>
+  </header>
+
+  <div id="pRate">
+  <div class="scale">
+    <p>Oceń nasilenie emocji w tym dniu. Przy każdej emocji możesz dodać komentarz (przycisk „Komentarz”) i sprawdzić, co pomaga (przycisk „Rady”).</p>
+    <ul>
+      <li><b style="background:var(--v0)">0</b> wcale nie odczuwam</li>
+      <li><b style="background:var(--v1)">1</b> odczuwam nieznacznie</li>
+      <li><b style="background:var(--v2)">2</b> odczuwam umiarkowanie</li>
+      <li><b style="background:var(--v3);color:#fff">3</b> odczuwam znacznie</li>
+      <li><b style="background:var(--v4);color:#fff">4</b> odczuwam skrajnie</li>
+    </ul>
+  </div>
+
+  <div id="list"></div>
+
+  <h2>Inne uczucia, które Ci towarzyszyły</h2>
+  <div id="customList"></div>
+  <button class="btn ghost" id="addCustom" style="margin-top:8px;flex:1 1 100%;width:100%">+ Dodaj własne uczucie</button>
+
+  <div class="actions">
+    <button class="btn ghost" id="clearBtn" style="flex-basis:100%">Wyczyść dzień</button>
+  </div>
+  <p class="note">Każdy dzień zapisuje się sam (wraz z datą i godziną ostatniej zmiany) i zostaje w telefonie po zamknięciu aplikacji. „Historia / PDF” zbiera wszystkie dni w jeden dokument do zapisu jako PDF lub wydruku. Kopia zapasowa i stan aktualizacji są w zakładce ⚙️ (Panel sterowania).</p>
+
+  <h2>Jak rozpoznać, co czuję — 5 kroków</h2>
+  <div class="panel">
+    <ol class="steps">
+      <li><strong>Zatrzymaj się na pół minuty.</strong> Przerwij to, co robisz, i usiądź. Emocji nie da się nazwać w biegu.</li>
+      <li><strong>Przejdź ciało od góry do dołu.</strong> Szczęka, gardło, klatka, żołądek, barki, dłonie. Szukasz napięcia, ciepła, ucisku, ciężaru albo pustki — ciało reaguje wcześniej niż myśl.</li>
+      <li><strong>Sprawdź impuls do działania.</strong> Chce Ci się uciec, uderzyć, schować, zbliżyć, naprawić czy nic nie robić? Impuls najszybciej wskazuje emocję.</li>
+      <li><strong>Zapisz myśl w tle jednym zdaniem.</strong> „To niesprawiedliwe”, „coś się stanie”, „zawiodłem”. Kierunek w czasie zawęża wybór: przeszłość to zwykle smutek i żal, przyszłość — lęk, teraźniejszość — złość albo radość.</li>
+      <li><strong>Nazwij i oceń 0–4.</strong> Kilka emocji naraz to normalne, zaznacz każdą osobno. Jeśli nic nie pasuje, wpisz własne słowo w puste pole.</li>
+    </ol>
+    <ul class="pairs">
+      <li>Lęk ma konkretny obiekt, niepokój nie ma — rozlewa się bez adresu.</li>
+      <li>Wstyd mówi „jestem zły”, poczucie winy „zrobiłem źle”, zażenowanie dotyczy tylko sytuacji i mija.</li>
+      <li>Frustracja to złość na przeszkodę, jeszcze przed wybuchem.</li>
+      <li>Podniecenie i lęk dają w ciele niemal to samo — różni je myśl: „nie mogę się doczekać” kontra „boję się”.</li>
+      <li>Radość dotyczy tego, co się dzieje, satysfakcja — tego, co skończone i Twoje.</li>
+    </ul>
+  </div>
+
+  <h2>Kiedy poprosić o pomoc</h2>
+  <div class="panel" style="font-size:.87rem">Rady w aplikacji to samopomoc i nie zastępują terapii. Porozmawiaj z psychologiem, psychoterapeutą lub psychiatrą, jeśli trudne emocje trzymają się na poziomie 3–4 ponad dwa tygodnie albo utrudniają sen, pracę lub relacje. <strong>Przy myślach o śmierci lub zrobieniu sobie krzywdy nie czekaj: zadzwoń pod 116 123 (telefon zaufania dla dorosłych), a w bezpośrednim zagrożeniu pod 112.</strong></div>
+
+  <h2>Ściągawka: infografiki wszystkich emocji</h2>
+  <div id="ref"></div>
+  </div>
+
+  <div id="pBody" hidden>
+    <div id="capBox"></div>
+    <h2 id="evHead">Wpisy z tego dnia</h2>
+    <div id="evList"></div>
+    <button class="btn ghost" id="evAdd" style="width:100%;margin-top:4px">+ Rozpisz sytuację bez zaznaczania ciała</button>
+    <p class="note">Emocje wybrane w sytuacjach są podświetlone w zakładce „Oceny”, żeby łatwo było ocenić ich nasilenie. Odczucia z ciała podpowiadają też inne emocje, które mogą pasować. To podpowiedź, nie diagnoza: te same objawy daje kawa, wysiłek, brak snu lub choroba. Silny ból w klatce, duszność lub omdlenie: dzwoń pod 112.</p>
+  </div>
+
+  <div id="pMan" hidden>
+    <div class="hero" id="manHero"></div>
+    <h2>Codzienna lista</h2>
+    <div class="mlist" id="manList"></div>
+    <h2>Jak męsko się dziś czuję?</h2>
+    <div class="mrate" id="manRate" role="group" aria-label="Ocena od 1 do 5"></div>
+    <h2>Testosteron: wynik badania krwi</h2>
+    <details class="panel" id="labBox"><summary id="labSum">＋ Wpisz wynik badania z tego dnia</summary>
+      <div class="lab">
+        <label>Testosteron całkowity<span class="in"><input type="text" inputmode="decimal" id="labTT" placeholder="np. 18,5" autocomplete="off"><select id="labU" aria-label="Jednostka"><option value="nmol">nmol/l</option><option value="ngml">ng/ml</option><option value="ngdl">ng/dl</option></select></span></label>
+        <label>SHBG (nieobowiązkowo)<span class="in"><input type="text" inputmode="decimal" id="labS" autocomplete="off"><span>nmol/l</span></span></label>
+        <label>Albumina (nieobowiązkowo)<span class="in"><input type="text" inputmode="decimal" id="labA" autocomplete="off"><select id="labAU" aria-label="Jednostka albuminy"><option value="gl">g/l</option><option value="gdl">g/dl</option></select></span></label>
+        <label class="chk"><input type="checkbox" id="labStd"> warunki standardowe: rano 7–10, na czczo, po przespanej nocy, 48 h bez ciężkiego treningu, dzień wcześniej bez alkoholu, bez infekcji</label>
+        <div class="note" id="labOut" style="margin:0;padding:0"></div>
+      </div>
+    </details>
+    <h2>Trend</h2>
+    <div class="panel">
+      <div class="rng" id="manRng" role="group" aria-label="Zakres wykresu"><button data-n="30" aria-pressed="true">30 dni</button><button data-n="90" aria-pressed="false">90 dni</button></div>
+      <ul class="sumtx" id="manSum"></ul>
+      <div class="chart" id="manChart"></div>
+      <div class="ctitle">Testosteron całkowity (nmol/l) – wszystkie wpisane badania</div>
+      <div class="chart" id="labChart"></div>
+      <details style="margin-top:10px"><summary class="note" style="margin:0;cursor:pointer">Tabela danych</summary><div id="manTable"></div></details>
+    </div>
+    <p class="note">Samopoczucie i nawyki to Twoje obserwacje, nie pomiar hormonu. Testosteron mierzy tylko badanie krwi: testosteron całkowity rano (7–10), na czczo, potwierdzony drugim pomiarem w inny dzień, zawsze w tym samym laboratorium (wytyczne Endocrine Society, 2018). Wolny testosteron jest liczony z SHBG i albuminy wzorem Vermeulena (1999). Linia 9,2 nmol/l to dolna granica u zdrowych młodych mężczyzn (Travison i in., 2017); wiążący jest zakres podany na wyniku. Zmiana o mniej niż ok. 20% między badaniami mieści się w zwykłej zmienności. Wynik poniżej normy: endokrynolog lub urolog.</p>
+  </div>
+
+  <div id="pPanel" hidden>
+    <h2 style="margin-top:14px"><span class="onlyApp">Aktualizacje</span><span class="onlyWeb">Wersja i instalacja</span></h2>
+    <div class="panel">
+      <div class="ustate" id="updState"><span class="ico" aria-hidden="true">…</span><div><b></b><small></small></div></div>
+      <dl class="kv" id="updKv"></dl>
+      <div class="actions" id="updActs">
+        <button class="btn" id="updBtn">Sprawdź teraz</button>
+        <button class="btn main" id="updInst" hidden>Zainstaluj teraz</button>
+        <button class="btn main" id="updPerm" hidden style="flex-basis:100%">Zezwól na instalowanie aktualizacji</button>
+      </div>
+      <div id="updMsg" class="note" style="margin:10px 0 0" hidden></div>
+    </div>
+
+    <h2>Dane i kopia zapasowa</h2>
+    <div class="panel">
+      <div class="ustate warn" id="bkWarn" hidden><span class="ico" aria-hidden="true">💾</span><div><b>Czas na kopię zapasową</b><small id="bkWarnTxt"></small></div></div>
+      <dl class="kv" id="dataKv"></dl>
+      <div class="actions">
+        <button class="btn" id="backupBtn">Pobierz kopię</button>
+        <button class="btn ghost" id="restoreBtn">Wczytaj kopię</button>
+        <input type="file" id="fileIn" accept=".json,application/json" hidden>
+      </div>
+      <p class="note" style="margin:10px 0 0">„Pobierz kopię” zapisuje wszystkie dni do pliku .json, „Wczytaj kopię” przywraca je, np. na nowym telefonie. Wczytanie nadpisuje dni, które są w pliku; pozostałe zostają bez zmian.</p>
+    </div>
+
+    <h2>Prywatność</h2>
+    <div class="panel" style="font-size:.84rem">Wpisy są zapisane tylko w pamięci tego urządzenia<span class="onlyWeb"> (w przeglądarce, z której otwierasz dziennik)</span>. <span class="onlyApp">Aplikacja łączy się z internetem wyłącznie po aktualizacje: pobiera z serwera numer wersji i plik aplikacji, niczego nie wysyła. Jeśli w telefonie jest włączona kopia zapasowa Google, Android może dołączyć do niej dane aplikacji.</span><span class="onlyWeb">Z serwera pobierana jest tylko sama aplikacja i jej nowe wersje, wpisy nigdzie nie są wysyłane. Usunięcie ikony z ekranu albo wyczyszczenie danych przeglądarki może skasować wpisy, dlatego rób kopię.</span> Plik kopii .json to zwykły tekst — trzymaj go w bezpiecznym miejscu.</div>
+  </div>
+
+</div>
+
+<div id="printArea"></div>
+
+<div id="hist" hidden>
+  <div class="wrap">
+    <div class="hhead">
+      <h1>Historia dziennika</h1>
+      <button class="histBtn" id="histClose">Zamknij</button>
+    </div>
+    <div class="filters">
+      <label>Od <input type="date" id="fFrom"></label>
+      <label>Do <input type="date" id="fTo"></label>
+      <label class="chk"><input type="checkbox" id="fSkip" checked> pomiń oceny 0 bez komentarza</label>
+    </div>
+    <div class="actions" style="margin-top:0">
+      <button class="btn main" id="pdfBtn" style="flex-basis:100%">Drukuj / zapisz jako PDF</button>
+      <button class="btn" id="htmlBtn">Eksport: strona HTML</button>
+      <button class="btn" id="csvBtn">Eksport: tabela CSV</button>
+    </div>
+    <div id="histSaved" class="note" style="margin:8px 0 0" hidden></div>
+    <p class="note" style="margin:8px 0 14px">PDF: w oknie drukowania wybierz zapis do PDF zamiast drukarki. HTML: ten sam raport jako plik do otwarcia w dowolnej przeglądarce. CSV: tabela do Excela lub Arkuszy Google (dzień, godzina, emocja, ocena, komentarz, sytuacja, myśli, ciało, zachowanie). Eksport obejmuje zakres dat z filtrów.</p>
+    <div id="preview"></div>
+  </div>
+</div>
+
+<script>
+document.documentElement.classList.add(window.Android ? "isApp" : "isWeb");
+const EMOTIONS = ["Smutek","Lęk","Złość","Wstyd","Zazdrość","Frustracja","Zaskoczenie","Wstręt","Żal","Niepokój","Rozczarowanie","Zażenowanie","Radość","Podniecenie","Zadowolenie","Duma","Wdzięczność","Spokój","Miłość","Satysfakcja"];
+const SCALE = ["wcale nie odczuwam","odczuwam nieznacznie","odczuwam umiarkowanie","odczuwam znacznie","odczuwam skrajnie"];
+const DESC = {
+"Smutek":["ciężar w klatce, ucisk gardła, opadnięte ramiona, spowolnienie, łzy, brak energii","„straciłem coś ważnego”, myśli wracają do tego, czego nie ma","wycofanie, cisza, chęć położenia się","po utracie — osoby, sytuacji, wersji siebie","Ciężka, jesienna ulewa","Hades (bóg podziemi i żałoby)"],
+"Lęk":["napięte mięśnie, płytki oddech, szybkie serce, zimne dłonie, ściśnięty żołądek","„a jeśli się nie uda”, „to się źle skończy”","unikanie, odkładanie, sprawdzanie, przygotowywanie się na najgorsze","dotyczy przyszłości i ma konkretny obiekt","Gęsta mgła przed przepaścią","Fobos i Deimos (bóstwa strachu i trwogi)"],
+"Złość":["gorąco w twarzy i klatce, zaciśnięte szczęki i pięści, nagły przypływ energii, głośniejszy głos","„to niesprawiedliwe”, „przekroczył granicę”","napieranie, przerywanie, sarkazm, chęć postawienia się","sygnał, że coś ważnego zostało naruszone","Błyskawica i piorun","Ares (bóg gwałtownej walki i gniewu)"],
+"Wstyd":["gorąco na twarzy, spuszczony wzrok, kurczenie się, chęć zapadnięcia się pod ziemię","„jestem gorszy”, „gdyby wiedzieli, odsunęliby się”","ukrywanie, milczenie, zrywanie kontaktu wzrokowego","dotyczy mnie jako osoby, nie pojedynczego czynu","Ziemia zapadająca się pod ciężarem / noc bez gwiazd","Hefajstos (odrzucony i ukryty przed światem)"],
+"Zazdrość":["ucisk w brzuchu, napięcie, nadmierna czujność, drażliwość","„on ma to, co miało być moje”, ciągłe porównywanie","śledzenie, kontrolowanie, rywalizacja, docinki","pokazuje, na czym Ci naprawdę zależy","Cień rzucany przez wysokie drzewo","Hera (zazdrosna o Zeusa)"],
+"Frustracja":["narastające napięcie, przyspieszony oddech, wiercenie się, ciężka głowa","„nie idzie”, „znowu to samo”","powtarzanie tej samej próby, trzaskanie, rzucanie zadania","złość zatrzymana na przeszkodzie, jeszcze niewyładowana","Wulkan przed erupcją","Syzyf / Tytani walczący z więzami"],
+"Zaskoczenie":["uniesione brwi, wstrzymany oddech, ostry wdech, chwilowe zamrożenie","„nie spodziewałem się tego”","zatrzymanie w pół ruchu, odwrócenie głowy","trwa sekundy, potem przechodzi w inną emocję — sprawdź w jaką","Nagły poryw wiatru","Hermes (bóg nagłych wiadomości i niespodzianek)"],
+"Wstręt":["skrzywienie nosa i ust, odruch mdłości, cofnięcie ciała, dreszcz","„to jest odpychające”, „nie chcę mieć z tym styczności”","odsuwanie się, unikanie dotyku i patrzenia","może dotyczyć czyjegoś zachowania, nie tylko rzeczy","Odruch odrzucenia trującego owocu","Erynie (mściwe boginie odrazy)"],
+"Żal":["ciężar i ssanie w środku, spadek energii, wracanie myślami do jednej sceny","„gdybym wtedy zrobił inaczej”","rozpamiętywanie, tłumaczenie się, chęć naprawienia","smutek z dodatkiem „miałem wpływ”","Wracające fale przypływu","Demeter (opłakująca stratę córki)"],
+"Niepokój":["rozlane napięcie bez punktu, ściśnięty żołądek, trudność z zaśnięciem, niemożność usiedzenia","„coś jest nie tak”, ale nie wiadomo co","chodzenie po pokoju, sprawdzanie telefonu, szukanie zajęcia","lęk bez konkretnego obiektu — dlatego trudniej się kończy","Wiatr bez słońca przed burzą","Pan (bóg nagłego, bezprzyczynowego strachu)"],
+"Rozczarowanie":["opadnięcie w klatce, westchnienie, nagły spadek motywacji","„liczyłem na coś innego”","odpuszczenie, wycofanie zaangażowania, zdawkowe odpowiedzi","miara odległości między oczekiwaniem a tym, co jest","Opadający poziom rzeki po suszy","Tantal (cierpiący z powodu nieosiągalnych pragnień)"],
+"Zażenowanie":["rumieniec, nerwowy śmiech, odwracanie wzroku, chęć zmiany tematu","„wyszedłem na głupca”","żartowanie z siebie, wychodzenie z sytuacji","lżejsze i bardziej sytuacyjne niż wstyd — mija po kilku minutach","Chwilowy deszcz w słoneczny dzień","Momos (bóg kpin i szyderstwa)"],
+"Radość":["lekkość w klatce, rozluźniona twarz, uśmiech pojawiający się sam, więcej ruchu i mowy","„dobrze, że to się dzieje”","dzielenie się, dzwonienie do kogoś, robienie czegoś od razu","dotyczy tego, co dzieje się teraz","Światło słoneczne na rozkwitającej łące","Dionizos (bóg radości i świętowania)"],
+"Podniecenie":["szybsze serce, energia w kończynach, trudność w usiedzeniu, mowa przyspiesza","„nie mogę się doczekać”","planowanie, przygotowywanie, przyspieszanie","w ciele niemal identyczne z lękiem — rozróżnia je kierunek myśli","Gwałtowny wiatr w żaglach","Iris (bogini tęczy i radosnego ożywienia)"],
+"Zadowolenie":["rozluźnione barki i szczęka, spokojny, głębszy oddech","„jest dobrze tak, jak jest”","brak potrzeby zmiany, zwolnienie tempa","cichsze od radości i dłużej trwa","Ciepły, stały blask południowego słońca","Hestia (bogini domowego ogniska i spokoju)"],
+"Duma":["wyprostowana sylwetka, uniesiona głowa, ciepło w klatce","„to moja zasługa”","chęć pokazania efektu, opowiedzenia o tym","odnosi się do własnego wysiłku, nie do przypadku","Dąb na wzgórzu","Zeus (król bogów, uosobienie majestatu)"],
+"Wdzięczność":["ciepło i miękkość w klatce, czasem łzy wzruszenia, rozluźnienie twarzy","„dostałem coś, na co nie zapracowałem sam”","chęć podziękowania, odwzajemnienia, bycia blisko","kieruje uwagę na to, co jest, zamiast na braki","Deszcz ożywiający ziemię po suszy","Charyty (boginie wdzięku i dobroci)"],
+"Spokój":["równy oddech, rozluźnione mięśnie, uwaga w tu i teraz, brak pośpiechu","„nic nie muszę teraz zmieniać”","wolniejsze ruchy, dłuższe pauzy w mowie","różny od odcięcia — w spokoju nadal czujesz ciało, w odcięciu nie czujesz nic","Cicha powierzchnia jeziora o wschodzie słońca","Galene (bogini spokojnego morza)"],
+"Miłość":["ciepło w klatce, miękkość w twarzy, uwaga sama kieruje się na drugą osobę","„zależy mi na nim/niej”","troska, chęć bliskości, gotowość do ustąpienia","może współistnieć ze złością na tę samą osobę","Ziemia karmiąca rośliny","Afrodyta / Eros (bóstwa miłości i bliskości)"],
+"Satysfakcja":["rozluźnienie po wysiłku, głębokie odetchnięcie, poczucie domknięcia","„zrobione, i to dobrze”","odłożenie narzędzi, przerwa, spojrzenie na efekt","dotyczy zakończonego działania, nie chwili","Dojrzałe plony po zbiorach","Nike (bogini zwycięstwa i domknięcia)"]
+};
+/* Jak sobie radzić: [po co jest ta emocja, teraz (gdy silna), gdy często wraca, źródła].
+   Na podstawie "Przewodnika regulacji emocji"; bibliografia: docs/notebooklm-pytania.md */
+const COPE = {
+"Smutek":["Sygnalizuje stratę, skłania do zatrzymania się i szukania wsparcia.","Nie czekaj, aż wróci chęć do działania. Wstań, rusz się, odezwij się do jednej osoby.","Zaplanuj na każdy dzień trzy małe rzeczy: jedno zadanie, jedną przyjemność i jeden kontakt z kimś. Nastrój zwykle poprawia się po działaniu, nie przed nim.","Ekers i in. 2014; Linehan 2015"],
+"Lęk":["Przygotowuje na możliwe zagrożenie.","Oddychaj wolno przez kilka minut: wdech 4 s, wydech 6 s. Potem zapisz, czego dokładnie się boisz.","Unikanie daje ulgę, ale podtrzymuje lęk. Wchodź w trudne sytuacje małymi krokami, od najłatwiejszej, i sprawdzaj, czy obawa się spełniła. Przy silnym lęku rób to z terapeutą.","Craske i in. 2014; Zaccaro i in. 2018"],
+"Złość":["Sygnalizuje naruszoną granicę albo przeszkodę.","Odejdź na chwilę, oddychaj wolno i zajmij uwagę czymś innym, aż opadnie napięcie. Krzyk i walenie w poduszkę nie rozładowują złości, raczej ją podkręcają.","Na chłodno oddziel fakty od domysłów i powiedz konkretnie, co Ci przeszkadza i czego potrzebujesz.","Bushman 2002; Linehan 2015"],
+"Wstyd":["Ostrzega przed odrzuceniem. Uderza w całą osobę („jestem zły”), a poczucie winy tylko w czyn („zrobiłem źle”).","Powiedz sobie to, co powiedziałbyś przyjacielowi w tej samej sytuacji. Każdy popełnia błędy.","Zamień „jestem” na „zrobiłem” i napraw to, co się da. Jeśli nie zrobiłeś nic złego, nie ukrywaj się: opowiedz o tym zaufanej osobie.","Tangney i in. 2007; Neff 2003; Linehan 2015"],
+"Zazdrość":["Pokazuje, na czym Ci zależy: czego Ci brakuje albo co boisz się stracić.","Nazwij to dokładnie: czego chcę albo czego się boję? Wstrzymaj się z docinkami i sprawdzaniem drugiej osoby.","Porównanie zamień na jeden konkretny krok we własną stronę. Jeśli chodzi o relację, powiedz o obawie wprost, bez oskarżeń.","Smith i Kim 2007; Watkins 2008"],
+"Frustracja":["Mówi, że coś blokuje ważny cel.","Przerwij na kilka minut i nazwij to: „jestem sfrustrowany, bo…”. Nie powtarzaj w kółko tej samej próby.","Zmień sposób, podziel zadanie na mniejszy krok albo poproś o pomoc. Sprawdź też, czy cel i termin są realne.","Berkowitz 1989; Lieberman i in. 2007; Aldao i in. 2010"],
+"Zaskoczenie":["Zatrzymuje Cię i kieruje uwagę na coś nowego.","Daj sobie kilka sekund, zanim zareagujesz. Zapytaj: to zagrożenie czy tylko nowość?","Zauważ, w jaką emocję przeszło zaskoczenie, i zajmij się tamtą. Jeśli niespodzianki często Cię wytrącają, ustal z góry plan B.","Smith i Ellsworth 1985; Gross 2015"],
+"Wstręt":["Chroni przed skażeniem i przed tym, co łamie Twoje normy.","Sprawdź fakty: czy to naprawdę szkodzi? Jeśli tak, odsuń się. Jeśli nie, rozluźnij twarz i zostań chwilę dłużej.","Wstręt słabnie wolniej niż lęk, więc potrzebuje wielu spokojnych powtórzeń. Jeśli dotyczy własnego ciała albo utrudnia życie, porozmawiaj ze specjalistą.","Olatunji i McKay 2009; Linehan 2015"],
+"Żal":["Po decyzji uczy na przyszłość, po stracie pomaga się z nią oswoić.","Po decyzji: czy da się to jeszcze naprawić? Jeśli tak, zrób pierwszy krok. Po stracie: pozwól sobie na płacz i bycie z kimś bliskim.","Po decyzji zapisz jedną lekcję i zakończ analizę. Po stracie dawaj miejsce i przeżywaniu, i codziennym sprawom. Przechodzenie między nimi jest normalne.","Zeelenberg i Pieters 2007; Stroebe i Schut 1999"],
+"Niepokój":["Utrzymuje czujność, choć nie wiadomo, na co dokładnie.","Skup się na tu i teraz: wolny wydech, stopy na podłodze, nazwij pięć rzeczy, które widzisz. Spróbuj nazwać konkretną obawę.","Wyznacz 15 minut dziennie na martwienie się, a resztę odkładaj na ten czas. Ćwicz też rozluźnienie: zamartwianie się nie chroni przed złą wiadomością.","Newman i Llera 2011; Hofmann i in. 2010"],
+"Rozczarowanie":["Pokazuje różnicę między oczekiwaniem a tym, co jest.","Przyznaj wprost: „zależało mi i nie wyszło”. Nie wmawiaj sobie, że to bez znaczenia.","Sprawdź, czy oczekiwanie było realne i czy druga strona o nim wiedziała. Zajmij się tym, na co masz wpływ.","Gross 2015; Zeelenberg i Pieters 2007"],
+"Zażenowanie":["Pokazuje innym, że wpadka była niechcący i że szanujesz normy.","Uśmiechnij się, krótko nazwij wpadkę i wróć do tego, co robiłeś. Nie przepraszaj w kółko.","Pamiętaj, że inni zwykle oceniają takie wpadki łagodniej niż Ty. Nie unikaj sytuacji, w których się zdarzyły.","Keltner i Buswell 1997"],
+"Radość":["Poszerza uwagę i zachęca do działania i kontaktu.","Zatrzymaj się na pół minuty i zauważ, co widzisz, słyszysz i czujesz. Podziel się tym z kimś.","Zapisuj w komentarzu, co ją wywołało, i planuj takich chwil więcej.","Bryant i Veroff 2007; Fredrickson 2001"],
+"Podniecenie":["Mobilizuje energię do czegoś, na co czekasz.","Przed ważnym zadaniem powiedz „jestem podekscytowany” zamiast „muszę się uspokoić”. Duże decyzje i zakupy odłóż, aż emocje opadną.","Skieruj energię na jeden konkretny krok. Jeśli trudno Ci potem zasnąć, zwolnij wcześniej wieczorem.","Brooks 2014"],
+"Zadowolenie":["Mówi, że jest wystarczająco dobrze, i pozwala odpocząć.","Nie szukaj od razu następnego zadania. Pobądź w tym chwilę.","Pod koniec dnia zapisz jedną lub dwie rzeczy, które poszły dobrze.","Fredrickson 2001"],
+"Duma":["Wzmacnia wytrwałość i pokazuje, co dla Ciebie ważne.","Nazwij, co konkretnie zrobiłeś: „przygotowałem się i skończyłem”. Pochwal się komuś życzliwemu.","Wiąż sukces z wysiłkiem, a nie z byciem lepszym od innych. Taka duma trwa dłużej i nie psuje relacji.","Tracy i Robins 2007"],
+"Wdzięczność":["Kieruje uwagę na to, co masz, i wzmacnia więzi.","Podziękuj tej osobie od razu i powiedz, za co konkretnie.","Raz w tygodniu zapisz do pięciu konkretnych rzeczy, za które jesteś wdzięczny.","Emmons i McCullough 2003"],
+"Spokój":["Daje ciału odpocząć i ułatwia jasne myślenie.","Zostań w nim: wolny oddech, bez telefonu. Zauważ, co Ci pomogło.","Ćwicz codziennie po 5–15 minut wolnego oddechu (około 6 oddechów na minutę) albo uważności, także w dobre dni.","Zaccaro i in. 2018; Hofmann i in. 2010"],
+"Miłość":["Buduje bliskość i poczucie bezpieczeństwa.","Okaż ją konkretnie: słowem, dotykiem, czasem bez telefonu.","Spróbuj medytacji życzliwości: przez 5 minut życz spokoju najpierw sobie, potem bliskiej osobie. Dbaj przy tym o własne granice.","Fredrickson i in. 2008"],
+"Satysfakcja":["Domyka wysiłek i mówi, że było warto.","Zrób przerwę i popatrz na efekt, zanim zaczniesz następną rzecz.","Wybieraj cele zgodne z tym, co dla Ciebie ważne, i zmieniaj aktywności, bo do każdej z czasem się przyzwyczajasz.","Lyubomirsky i in. 2005"]
+};
+/* Odczucia w ciele według części ciała: [id części, nazwa, [[id, opis, {emocja: waga}]]].
+   Waga 2 = typowe, 1 = możliwe. Wagi ułożone na podstawie DESC (to nie jest test diagnostyczny).
+   id odczuć trafiają do zapisanych dni, więc istniejących id nie zmieniaj (nowe dopisuj). */
+const REGIONS = [
+["glowa","Głowa",[
+  ["glowa-ciezka","ciężka głowa",{"Frustracja":2,"Smutek":1}],
+  ["glowa-ucisk","ucisk lub ból głowy",{"Frustracja":1,"Niepokój":1,"Złość":1}],
+  ["zawroty","zawroty, pustka w głowie",{"Lęk":2,"Zaskoczenie":1}]]],
+["twarz","Twarz i oczy",[
+  ["twarz-goraca","gorąca twarz, rumieniec",{"Wstyd":2,"Zażenowanie":2,"Złość":2}],
+  ["brwi","uniesione brwi, szeroko otwarte oczy",{"Zaskoczenie":2}],
+  ["wzrok","wzrok ucieka w dół lub w bok",{"Wstyd":2,"Zażenowanie":2}],
+  ["lzy","łzy smutku",{"Smutek":2,"Żal":1}],
+  ["lzy-wzruszenie","łzy wzruszenia",{"Wdzięczność":2,"Miłość":1}],
+  ["nos","skrzywiony nos",{"Wstręt":2}],
+  ["twarz-miekka","miękka, łagodna twarz",{"Miłość":2,"Wdzięczność":2}]]],
+["usta","Szczęka i usta",[
+  ["szczeki","zaciśnięta szczęka, zgrzytanie zębami",{"Złość":2,"Frustracja":1,"Niepokój":1,"Lęk":1}],
+  ["usta-zacisniete","zaciśnięte usta",{"Złość":1,"Frustracja":1,"Rozczarowanie":1}],
+  ["usta-sucho","sucho w ustach",{"Lęk":2}],
+  ["usmiech","uśmiech pojawia się sam",{"Radość":2,"Miłość":1,"Duma":1}],
+  ["smiech-nerwowy","nerwowy śmiech",{"Zażenowanie":2}]]],
+["szyja","Gardło i głos",[
+  ["gardlo","ściśnięte gardło, gula w gardle",{"Smutek":2,"Żal":1,"Lęk":1}],
+  ["glos","głośniejszy głos",{"Złość":2,"Radość":1,"Podniecenie":1}],
+  ["glos-drzy","drżący, łamiący się głos",{"Lęk":1,"Smutek":1,"Wstyd":1}]]],
+["barki","Kark i barki",[
+  ["kark","napięty kark, uniesione barki",{"Lęk":1,"Złość":1,"Frustracja":1,"Niepokój":1}],
+  ["ramiona","opadnięte ramiona",{"Smutek":2,"Rozczarowanie":1}],
+  ["barki-luz","luźne barki",{"Zadowolenie":2,"Spokój":1,"Satysfakcja":1}]]],
+["klatka","Klatka i oddech",[
+  ["serce","szybkie bicie serca",{"Lęk":2,"Podniecenie":2,"Złość":1}],
+  ["klatka-ciezar","ciężar w klatce",{"Smutek":2,"Żal":2,"Rozczarowanie":1}],
+  ["klatka-opadniecie","nagłe „opadnięcie” w środku",{"Rozczarowanie":2}],
+  ["klatka-cieplo","ciepło w klatce",{"Miłość":2,"Wdzięczność":2,"Duma":2}],
+  ["klatka-lekkosc","lekkość w klatce",{"Radość":2}],
+  ["oddech-plytki","płytki lub szybki oddech",{"Lęk":2,"Frustracja":2,"Niepokój":1,"Podniecenie":1,"Złość":1}],
+  ["oddech-wstrzymany","wstrzymany oddech, ostry wdech",{"Zaskoczenie":2,"Lęk":1}],
+  ["westchnienia","westchnienia",{"Rozczarowanie":2,"Żal":1,"Smutek":1}],
+  ["oddech-spokojny","spokojny, równy oddech",{"Spokój":2,"Zadowolenie":2}],
+  ["oddech-ulga","głębokie odetchnięcie z ulgą",{"Satysfakcja":2}]]],
+["brzuch","Brzuch",[
+  ["zoladek","ściśnięty żołądek",{"Lęk":2,"Niepokój":2,"Zazdrość":2}],
+  ["mdlosci","mdłości",{"Wstręt":2,"Lęk":1}],
+  ["ssanie","ssanie lub pustka w środku",{"Żal":2,"Smutek":1}],
+  ["motyle","motyle w brzuchu",{"Podniecenie":2,"Miłość":1,"Lęk":1}]]],
+["rece","Ręce i dłonie",[
+  ["dlonie","zimne dłonie",{"Lęk":2}],
+  ["dlonie-pot","spocone dłonie",{"Lęk":2,"Zażenowanie":1,"Podniecenie":1}],
+  ["drzenie","drżące ręce",{"Lęk":2,"Złość":1}],
+  ["piesci","zaciśnięte pięści",{"Złość":2,"Frustracja":1}],
+  ["przytul","chęć przytulenia, bycia blisko",{"Miłość":2,"Wdzięczność":1}]]],
+["nogi","Nogi i stopy",[
+  ["nogi-miekkie","miękkie kolana, nogi jak z waty",{"Lęk":2,"Zaskoczenie":1}],
+  ["nie-usiedze","niespokojne nogi, nie mogę usiedzieć",{"Niepokój":2,"Podniecenie":2,"Frustracja":2}]]],
+["cialo","Całe ciało i energia",[
+  ["miesnie","napięte mięśnie",{"Lęk":2,"Złość":1,"Frustracja":1,"Niepokój":1,"Zazdrość":1}],
+  ["cialo-luz","całe ciało rozluźnione",{"Spokój":2,"Zadowolenie":1}],
+  ["cialo-goraco","uderzenie gorąca, pocenie się",{"Złość":1,"Wstyd":1,"Lęk":1}],
+  ["kulenie","kulenie się, chęć zniknięcia",{"Wstyd":2}],
+  ["cofniecie","dreszcz, ciało się cofa",{"Wstręt":2}],
+  ["wyprost","wyprostowana sylwetka, głowa w górze",{"Duma":2}],
+  ["zamarcie","zamarcie w bezruchu",{"Zaskoczenie":2,"Lęk":1}],
+  ["brak-energii","brak energii, spowolnienie",{"Smutek":2,"Żal":2,"Rozczarowanie":2}],
+  ["przyplyw","nagły przypływ energii",{"Złość":2,"Podniecenie":2,"Radość":1}],
+  ["sen","trudno zasnąć",{"Niepokój":2,"Lęk":1,"Podniecenie":1}],
+  ["czujnosc","ciągła czujność, drażliwość",{"Zazdrość":2,"Niepokój":1,"Frustracja":1}],
+  ["po-wysilku","przyjemne zmęczenie po wysiłku",{"Satysfakcja":2,"Duma":1}]]]
+];
+const SYM = {}, SYM_TOTAL = {}, REG = {};
+REGIONS.forEach(R=>{ REG[R[0]] = R; R[2].forEach(x=>{ SYM[x[0]] = x; for (const n in x[2]) SYM_TOTAL[n] = (SYM_TOTAL[n]||0)+x[2][n]; }); });
+/* Sylwetka: każdy kształt ma data-r = id części ciała (ręce i nogi to po dwa kształty). Głowę tnie clipPath na 3 pasy.
+   fills: {id części: kolor} dla infografik (bez fills = mapa do klikania). Każda sylwetka ma własne id clipPath. */
+let SVG_UID = 0;
+function bodySvg(fills, label){
+  const id = "hc"+(++SVG_UID);
+  const sh = (tag, r, a) => '<'+tag+' class="rg" data-r="'+r+'"'+(fills && fills[r] ? ' style="fill:'+fills[r]+'"' : '')+' '+a+'/>';
+  return '<svg viewBox="0 0 200 366" role="img" aria-label="'+esc(label || "Sylwetka człowieka, dotknij części ciała")+'">'+
+    '<defs><clipPath id="'+id+'"><ellipse cx="100" cy="42" rx="31" ry="37"/></clipPath></defs>'+
+    '<g transform="translate(0,10)">'+
+    sh("rect","szyja",'x="89" y="64" width="22" height="22" rx="4"')+
+    sh("polygon","barki",'points="89,84 111,84 140,93 150,112 50,112 60,93"')+
+    sh("polygon","klatka",'points="50,112 150,112 146,166 54,166"')+
+    sh("polygon","brzuch",'points="54,166 146,166 142,214 133,232 67,232 58,214"')+
+    sh("polygon","rece",'points="47,97 33,108 22,168 12,226 29,231 37,176 46,132"')+
+    sh("polygon","rece",'points="153,97 167,108 178,168 188,226 171,231 163,176 154,132"')+
+    sh("ellipse","rece",'cx="20" cy="243" rx="11" ry="13"')+
+    sh("ellipse","rece",'cx="180" cy="243" rx="11" ry="13"')+
+    sh("polygon","nogi",'points="67,234 99,234 96,334 77,334 69,284"')+
+    sh("polygon","nogi",'points="133,234 101,234 104,334 123,334 131,284"')+
+    sh("ellipse","nogi",'cx="85" cy="343" rx="14" ry="7"')+
+    sh("ellipse","nogi",'cx="115" cy="343" rx="14" ry="7"')+'</g>'+
+    '<g clip-path="url(#'+id+')">'+
+    sh("rect","glowa",'x="60" y="0" width="80" height="30"')+
+    sh("rect","twarz",'x="60" y="30" width="80" height="25"')+
+    sh("rect","usta",'x="60" y="55" width="80" height="30"')+
+    '</g><ellipse class="outline" cx="100" cy="42" rx="31" ry="37"/></svg>';
+}
+
+/* Infografiki: stały układ dla każdej emocji, żeby kojarzyć obrazem zamiast czytać.
+   e = emotka, c = kolor emocji, t = kolor tekstu na nim (kontrast), fn = po co jest (krótko),
+   now = co zrobić teraz, day = na co dzień: [ikona, 2–5 słów]. Treść skrócona z COPE. */
+const INFO = {
+"Smutek":{e:"😢",c:"#3B6EA8",t:"#fff",fn:"sygnał straty",now:[["🚶","rusz się"],["📞","odezwij się do kogoś"],["✅","jedno małe zadanie"]],day:[["📅","3 małe rzeczy dziennie"],["🌱","działanie przed nastrojem"]]},
+"Lęk":{e:"😨",c:"#6D4C9F",t:"#fff",fn:"ostrzega przed zagrożeniem",now:[["🌬️","wdech 4 s, wydech 6 s"],["✍️","zapisz, czego się boisz"],["🔍","sprawdź fakty"]],day:[["👣","małe kroki zamiast unikania"],["🩺","silny lęk: z terapeutą"]]},
+"Złość":{e:"😠",c:"#C0392B",t:"#fff",fn:"naruszona granica",now:[["⏸️","odejdź na chwilę"],["🌬️","wolny oddech"],["🚫","nie wyładowuj się"]],day:[["🔍","fakty, nie domysły"],["🗣️","powiedz, czego potrzebujesz"]]},
+"Wstyd":{e:"🙈",c:"#8E3B5A",t:"#fff",fn:"lęk przed odrzuceniem",now:[["💛","mów do siebie jak do przyjaciela"],["🤲","każdy się myli"]],day:[["🔁","„jestem” → „zrobiłem”"],["🗣️","powiedz zaufanej osobie"]]},
+"Zazdrość":{e:"😒",c:"#5E7D2B",t:"#fff",fn:"pokazuje, na czym Ci zależy",now:[["🏷️","nazwij: czego chcę, czego się boję"],["✋","bez docinków i sprawdzania"]],day:[["👣","krok we własną stronę"],["🗣️","powiedz o obawie wprost"]]},
+"Frustracja":{e:"😤",c:"#A84E0C",t:"#fff",fn:"coś blokuje cel",now:[["⏸️","przerwa na kilka minut"],["🏷️","nazwij: jestem sfrustrowany, bo…"]],day:[["✂️","podziel na mniejszy krok"],["🙋","poproś o pomoc"]]},
+"Zaskoczenie":{e:"😮",c:"#0E7C86",t:"#fff",fn:"zwraca uwagę na nowe",now:[["⏳","kilka sekund przerwy"],["❓","zagrożenie czy nowość?"]],day:[["👀","w co przeszło zaskoczenie?"],["🅱️","plan B"]]},
+"Wstręt":{e:"🤢",c:"#6B6B1F",t:"#fff",fn:"chroni przed skażeniem",now:[["🔍","czy to naprawdę szkodzi?"],["😶","rozluźnij twarz"]],day:[["🔁","spokojne powtórzenia"],["🩺","utrudnia życie: specjalista"]]},
+"Żal":{e:"😞",c:"#4A5A7A",t:"#fff",fn:"uczy na przyszłość, oswaja stratę",now:[["🔧","da się naprawić? zrób krok"],["🤗","pozwól sobie na smutek"]],day:[["📝","jedna lekcja i koniec analizy"],["⚖️","przeżywanie i codzienność"]]},
+"Niepokój":{e:"😟",c:"#7A5C8C",t:"#fff",fn:"czujność bez konkretnego powodu",now:[["🦶","stopy na podłodze"],["👁️","nazwij 5 rzeczy, które widzisz"],["🌬️","wolny wydech"]],day:[["⏰","15 minut na martwienie się"],["🧘","ćwicz rozluźnienie"]]},
+"Rozczarowanie":{e:"😕",c:"#5F6B78",t:"#fff",fn:"inaczej, niż się spodziewałeś",now:[["🗣️","„zależało mi i nie wyszło”"]],day:[["🎯","czy oczekiwanie było realne?"],["🎛️","zajmij się tym, na co masz wpływ"]]},
+"Zażenowanie":{e:"😳",c:"#B5477A",t:"#fff",fn:"pokazuje, że wpadka była niechcący",now:[["🙂","uśmiech, nazwij wpadkę"],["▶️","wróć do tematu"]],day:[["👥","inni oceniają łagodniej"],["🚪","nie unikaj tych sytuacji"]]},
+"Radość":{e:"😄",c:"#F2B705",t:"#2A2000",fn:"poszerza uwagę, zbliża do ludzi",now:[["⏱️","zatrzymaj się na 30 s"],["👂","zauważ zmysłami"],["📣","podziel się z kimś"]],day:[["✍️","zapisz, co ją dało"],["📅","planuj takich chwil więcej"]]},
+"Podniecenie":{e:"🤩",c:"#F59E0B",t:"#2A1200",fn:"energia na coś, na co czekasz",now:[["💬","„jestem podekscytowany”"],["⏳","duże decyzje odłóż"]],day:[["🎯","jeden konkretny krok"],["🌙","zwolnij wieczorem"]]},
+"Zadowolenie":{e:"🙂",c:"#7FB069",t:"#102010",fn:"jest wystarczająco dobrze",now:[["🛋️","pobądź w tym chwilę"]],day:[["✍️","1–2 dobre rzeczy dnia"]]},
+"Duma":{e:"🏅",c:"#E0B43A",t:"#241A00",fn:"wzmacnia wytrwałość",now:[["🏷️","nazwij, co zrobiłeś"],["📣","pochwal się życzliwej osobie"]],day:[["💪","sukces to wysiłek, nie wyższość"]]},
+"Wdzięczność":{e:"🙏",c:"#23725F",t:"#fff",fn:"uwaga na to, co masz",now:[["💌","podziękuj od razu, konkretnie"]],day:[["✍️","raz w tygodniu do 5 rzeczy"]]},
+"Spokój":{e:"🧘",c:"#7FB8D8",t:"#0B2533",fn:"odpoczynek i jasne myślenie",now:[["📵","bez telefonu"],["👀","zauważ, co pomogło"]],day:[["🌬️","5–15 min wolnego oddechu"],["🧘","uważność w dobre dni"]]},
+"Miłość":{e:"🥰",c:"#C2185B",t:"#fff",fn:"bliskość i bezpieczeństwo",now:[["🤗","okaż konkretnie"],["📵","czas bez telefonu"]],day:[["💗","5 min medytacji życzliwości"],["🚧","dbaj o swoje granice"]]},
+"Satysfakcja":{e:"😌",c:"#2F7533",t:"#fff",fn:"wysiłek się opłacił",now:[["☕","przerwa, popatrz na efekt"]],day:[["🧭","cele zgodne z wartościami"],["🔄","zmieniaj aktywności"]]}
+};
+function tint(hex, a){ const n = parseInt(hex.slice(1),16); return "rgba("+(n>>16)+","+((n>>8)&255)+","+(n&255)+","+a+")"; }
+function emoLabel(n){ return (INFO[n] ? INFO[n].e+" " : "")+n; }
+function infoCard(n){
+  const I = INFO[n], fills = {};
+  REGIONS.forEach(R=>{ const w = Math.max(0, ...R[2].map(x=>x[2][n]||0)); if (w) fills[R[0]] = w===2 ? I.c : tint(I.c,.3); });
+  const cues = Object.values(SYM).filter(x=>x[2][n]===2).map(x=>x[1]);
+  const th = (DESC[n][1].match(/„[^”]*”/) || [DESC[n][1]])[0];
+  const tiles = a => '<div class="igi">'+a.map(x=>'<div><span aria-hidden="true">'+x[0]+'</span>'+esc(x[1])+'</div>').join("")+'</div>';
+  return '<div class="ig" style="--c:'+I.c+';--t:'+I.t+';--ct:'+tint(I.c,.14)+'">'+
+    '<div class="igh"><span class="ige" aria-hidden="true">'+I.e+'</span><div><b>'+n+'</b><small>'+esc(I.fn)+'</small></div></div>'+
+    '<div class="igb"><div class="igs">'+bodySvg(fills, "Gdzie zwykle czuć: "+n)+'</div><div class="igr">'+
+      '<div class="igl">W ciele</div><ul>'+cues.slice(0,5).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+
+      '<div class="igl">Myśl</div><div class="igt">💭 '+esc(th)+'</div></div></div>'+
+    '<div class="igl">Teraz</div>'+tiles(I.now)+'<div class="igl">Na co dzień</div>'+tiles(I.day)+'</div>';
+}
+/* Suma wag dzielona przez pierwiastek z maksimum emocji: bez tego wygrywałyby emocje z najdłuższą listą objawów. */
+function matchEmotions(ids){
+  const sum = {}, cnt = {};
+  ids.forEach(id=>{ const x = SYM[id]; if(x) for (const n in x[2]){ sum[n] = (sum[n]||0)+x[2][n]; cnt[n] = (cnt[n]||0)+1; } });
+  const all = Object.keys(sum).map(n=>({n, score:sum[n]/Math.sqrt(SYM_TOTAL[n]), cnt:cnt[n]})).sort((a,b)=>b.score-a.score);
+  const top = all.length ? all[0].score : 0;
+  return all.filter(x=>x.score >= top*0.5).slice(0,5).map(x=>Object.assign(x,{strong:x.score >= top*0.8}));
+}
+function copeHtml(n){
+  const c = COPE[n];
+  return "<p><b>Po co jest ta emocja</b>"+c[0]+"</p><p><b>Teraz, gdy jest silna</b>"+c[1]+
+    "</p><p><b>Na co dzień, gdy wraca</b>"+c[2]+'</p><p class="src">Źródła: '+c[3]+"</p>";
+}
+const DAYS = ["Niedziela","Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota"];
+const MONTHS = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+const REPORT_CSS = `.rep{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#20272E;font-size:14px;line-height:1.4}
+.rep h1{font-size:20px;margin:0 0 4px}
+.rep .sum{color:#6B7480;font-size:12px;margin-bottom:14px}
+.rep section.day{margin:0 0 16px;page-break-inside:auto}
+.rep section.day h2{font-size:15px;margin:0 0 6px;padding:5px 8px;background:#E6EAEE;border-left:4px solid #3F6191;color:#20272E;break-after:avoid;page-break-after:avoid}
+.rep .item{padding:5px 8px;border-bottom:1px solid #D8DEE5;break-inside:avoid;page-break-inside:avoid}
+.rep .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rep .en{font-weight:650}
+.rep .sc{color:#3F6191;font-weight:600;font-size:13px}
+.rep .cm{margin-top:3px;color:#374151;font-size:13px}
+.rep .rev{margin:6px 0;padding:6px 8px;border:1px solid #D8DEE5;border-left:4px solid #C77A1B;break-inside:avoid;page-break-inside:avoid}
+.rep .evh{font-weight:650;font-size:13px}
+.rep .rman{margin:6px 0;padding:6px 8px;border:1px solid #D8DEE5;border-left:4px solid #B8842A;break-inside:avoid;page-break-inside:avoid}
+@page{margin:14mm}`;
+
+/* Model dnia: {ratings:{idx:0-4}, comments:{idx:"tekst"}, customs:[{n,v,c}],
+   events:[{id, t:"HH:MM", sit, th, emo:["emocja"], emoX, body:["id odczucia"], beh}], updated:"ISO"} */
+let current, data = newDay(), saveTimer = null;
+const $ = id => document.getElementById(id);
+
+function newDay(){ return {ratings:{}, comments:{}, customs:[], events:[], man:{c:[], r:null, lab:null}}; }
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayISO(){return iso(new Date())}
+function parseISO(s){const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function longDate(s){const d=parseISO(s);return DAYS[d.getDay()]+", "+d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function hhmm(t){return String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")}
+
+/* Zapis: localStorage WebView-a (trwały w aplikacji) */
+function lsGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function dayKeys(){
+  const out = [];
+  try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(/^emo:\d{4}-\d\d-\d\d$/.test(k)) out.push(k); } }catch(e){}
+  return out.sort();
+}
+function normalize(d){
+  d = d && typeof d === "object" ? d : {};
+  if (!d.ratings || typeof d.ratings !== "object") d.ratings = {};
+  if (!d.comments || typeof d.comments !== "object") d.comments = {};
+  d.customs = Array.isArray(d.customs) ? d.customs.filter(x=>x && typeof x==="object") : [];
+  const strs = a => Array.isArray(a) ? a.filter(x=>typeof x==="string") : [];
+  d.events = Array.isArray(d.events) ? d.events.filter(e=>e && typeof e==="object").map(e=>({
+    id:String(e.id||Math.random().toString(36).slice(2)), t:String(e.t||""), sit:String(e.sit||""), th:String(e.th||""),
+    emo:strs(e.emo), emoX:String(e.emoX||""), body:strs(e.body), beh:String(e.beh||"")})) : [];
+  /* v1.3 zapisywała objawy z quizu na poziomie dnia: przenieś je do sytuacji z samym ciałem */
+  if (strs(d.symptoms).length) d.events.unshift({id:"quiz", t:"", sit:"", th:"", emo:[], emoX:"", body:strs(d.symptoms), beh:""});
+  delete d.symptoms;
+  /* Man cave (od v1.9): odhaczone nawyki, ocena 1-5, wynik badania krwi; starsze dni dostają pusty */
+  const m = d.man && typeof d.man==="object" ? d.man : {}, L = m.lab && typeof m.lab==="object" ? m.lab : {};
+  const pos = v => (Number(v) > 0 ? Number(v) : null);
+  d.man = { c: strs(m.c).filter(id=>MAN.some(x=>x[0]===id)), r: [1,2,3,4,5].includes(m.r) ? m.r : null,
+    lab: pos(L.tt) ? {tt:pos(L.tt), u:["nmol","ngml","ngdl"].includes(L.u) ? L.u : "nmol", shbg:pos(L.shbg), alb:pos(L.alb),
+      au:L.au==="gdl" ? "gdl" : "gl", std:!!L.std} : null };
+  return d;
+}
+function evHas(e){ return !!(e.sit.trim() || e.th.trim() || e.emo.length || e.emoX.trim() || e.body.length || e.beh.trim()); }
+function hasContent(d){
+  return manHas(d.man) || d.events.some(evHas) || Object.keys(d.ratings).length>0 || Object.values(d.comments).some(c=>c&&c.trim()) ||
+    d.customs.some(c=>(c.n&&c.n.trim()) || c.v!=null || (c.c&&c.c.trim()));
+}
+
+function ratedCount(){ return Object.keys(data.ratings).length; }
+function updateProgress(){
+  const n = data.events.filter(evHas).length;
+  const todo = data.events.filter(e=>evHas(e) && !evDone(e)).length;
+  $("progress").textContent = tab==="panel" ? "Panel sterowania: aktualizacje i kopia danych"
+    : tab==="man" ? "Man cave: "+manDone(data.man)+" z "+MAN_DAILY.length+(data.man.r ? " · ocena "+data.man.r+"/5" : "")
+    : tab==="body" ? (n ? "wpisy: "+n+(todo ? " · do rozpisania: "+todo : "") : "brak wpisów w tym dniu")
+    : ratedCount()+" z "+EMOTIONS.length+" ocenionych";
+}
+
+function render(){
+  const d = parseISO(current);
+  $("dayName").textContent = DAYS[d.getDay()];
+  $("dayDate").textContent = d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();
+  const p = $("picker"); p.value = current; p.max = todayISO();
+  $("next").disabled = current >= todayISO();
+
+  const list = $("list"); list.innerHTML = "";
+  EMOTIONS.forEach((n,i)=>list.appendChild(rowEl({
+    num:i+1, name:n, group:"e"+i,
+    getV:()=>data.ratings[i], setV:v=>{data.ratings[i]=v;},
+    getC:()=>data.comments[i]||"", setC:t=>{ if(t) data.comments[i]=t; else delete data.comments[i]; }
+  })));
+
+  const cl = $("customList"); cl.innerHTML = "";
+  data.customs.forEach((c,i)=>cl.appendChild(rowEl({
+    num:EMOTIONS.length+i+1, custom:true, group:"c"+i, index:i,
+    getV:()=>c.v, setV:v=>{c.v=v;},
+    getC:()=>c.c||"", setC:t=>{c.c=t;}
+  })));
+  updateProgress();
+  renderBody();
+  highlightRows();
+  if (tab==="man") renderMan();
+}
+
+/* ---------- Zakładki ---------- */
+let tab = "rate";
+function setTab(t){
+  tab = t;
+  [["rate","tabRate","pRate"],["body","tabBody","pBody"],["man","tabMan","pMan"],["panel","tabPanel","pPanel"]].forEach(([k,b,p])=>{
+    $(b).setAttribute("aria-selected", String(t===k)); $(p).hidden = t!==k;
+  });
+  $("datebar").hidden = t==="panel";          // panel nie dotyczy jednego dnia
+  document.body.classList.toggle("cave", t==="man");
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = t==="man" ? "#0A0F1A" : "#EEF1F4";
+  if (t==="man") renderMan();
+  if (t==="panel") renderPanel();
+  updateProgress(); window.scrollTo(0,0);
+}
+$("tabRate").onclick = ()=>setTab("rate");
+$("tabBody").onclick = ()=>setTab("body");
+$("tabPanel").onclick = ()=>setTab("panel");
+$("tabMan").onclick = ()=>setTab("man");
+
+/* Podświetlenie w ocenach: emocje wybrane w sytuacjach (mocno) i pasujące do odczuć z ciała (słabiej) */
+function highlightRows(){
+  const rows = $("list").children, chosen = {}, body = [];
+  data.events.forEach(e=>{ e.emo.forEach(n=>{ chosen[n] = (chosen[n]||0)+1; }); body.push(...e.body); });
+  const prob = matchEmotions(body);
+  EMOTIONS.forEach((n,i)=>{
+    const r = rows[i]; if (!r) return;
+    const k = chosen[n], p = !k && prob.find(m=>m.n===n);
+    r.classList.toggle("match", !!(k || p)); r.classList.toggle("weak", !!p);
+    r.dataset.badge = k ? "● wybrana w sytuacji"+(k>1 ? " (×"+k+")" : "") : p ? "○ pasuje do odczuć z ciała" : "";
+  });
+}
+
+/* ---------- Ciało i sytuacje ----------
+   W ciągu dnia: najpierw szybko zaznaczasz odczucia w ciele (wpis zapisuje się sam z godziną),
+   potem rozpisujesz go: sytuacja -> myśli -> emocje -> odczucia (już są) -> zachowanie. */
+let openEv = null, capture = null;      // capture: wpis „co czujesz teraz”; trafia do data.events przy pierwszym odczuciu
+function newEvent(){ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:hhmm(new Date()), sit:"", th:"", emo:[], emoX:"", body:[], beh:""}; }
+function evEmos(e){ return e.emo.concat(e.emoX.trim() ? [e.emoX.trim()] : []); }
+function evDone(e){ return !!(e.sit.trim() && evEmos(e).length); }      // rozpisany = jest sytuacja i emocja
+function bodyText(ids){
+  return REGIONS.map(R=>{ const l = R[2].filter(x=>ids.includes(x[0])).map(x=>x[1]); return l.length ? R[1]+": "+l.join(", ") : ""; })
+    .filter(Boolean).join("; ");
+}
+function pruneEvents(){ data.events = data.events.filter(e=>evHas(e) || e.id===openEv); }
+function closeEvent(){ openEv = null; pruneEvents(); renderBody(); highlightRows(); updateProgress(); }
+function scrollToEl(el){
+  if (!el) return;
+  window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8, behavior:"smooth"});
+}
+function renderBody(){
+  const cap = $("capBox"); cap.innerHTML = ""; cap.hidden = openEv!==null;
+  if (openEv===null){ if (!capture) capture = newEvent(); cap.appendChild(captureCard(capture)); }
+  renderList();
+}
+function renderList(){
+  const box = $("evList"); box.innerHTML = "";
+  const evs = data.events.filter(e=>e!==capture);
+  evs.forEach(e=>box.appendChild(e.id===openEv ? evEditor(e) : evSummary(e)));
+  $("evHead").hidden = !evs.length;
+  $("evAdd").hidden = openEv!==null;
+}
+
+/* Karta „Co czujesz teraz w ciele?” */
+function captureCard(e){
+  const c = document.createElement("div"); c.className = "ev cap";
+  c.innerHTML = '<div class="evhead"><b>Co czujesz teraz w ciele?</b><span class="capt"></span></div>'+
+    '<p class="capn">Zaznacz odczucia. Wpis zapisze się sam z godziną, a sytuację rozpiszesz później, kiedy będziesz mieć chwilę.</p>';
+  const bar = document.createElement("div"); bar.className = "evbar";
+  const stamp = ()=>{ const saved = data.events.includes(e); c.querySelector(".capt").textContent = saved ? "zapisano "+e.t : ""; bar.hidden = !saved; };
+  const map = bodyMap(e, ()=>{
+    const inList = data.events.includes(e);
+    if (evHas(e) && !inList){ e.t = hhmm(new Date()); data.events.push(e); }
+    if (!evHas(e) && inList) data.events.splice(data.events.indexOf(e), 1);
+    stamp(); highlightRows(); queueSave();
+  });
+  c.appendChild(map);
+  const later = document.createElement("button"); later.className = "btn main"; later.type = "button"; later.textContent = "Zapisz, rozpiszę później";
+  later.onclick = ()=>{ flushSave(); capture = null; renderBody(); };
+  const now = document.createElement("button"); now.className = "btn ghost"; now.type = "button"; now.textContent = "Rozpisz teraz";
+  now.onclick = ()=>{ flushSave(); capture = null; openEv = e.id; renderBody(); scrollToEl($("evList").querySelector(".ev.open")); };
+  bar.appendChild(later); bar.appendChild(now); c.appendChild(bar);
+  stamp();
+  return c;
+}
+
+function evSummary(e){
+  const c = document.createElement("div"); c.className = "ev";
+  const b = document.createElement("button"); b.type = "button"; b.className = "evsum";
+  const sit = e.sit.trim(), emos = evEmos(e), done = evDone(e);
+  const line2 = emos.length ? emos.map(emoLabel).join(", ") : (e.body.length ? "ciało: "+e.body.filter(id=>SYM[id]).map(id=>SYM[id][1]).join(", ") : "");
+  b.innerHTML = '<span class="t">'+esc(e.t||"·")+'</span><span class="s">'+(sit ? esc(sit.length>90 ? sit.slice(0,90)+"…" : sit) : "<i>sytuacja nierozpisana</i>")+
+    (done ? '' : '<span class="todo">do rozpisania</span>')+'<small>'+esc(line2.length>120 ? line2.slice(0,120)+"…" : line2)+'</small></span>'+
+    '<span class="mini">'+(done ? "Otwórz" : "Rozpisz")+'</span>';
+  b.onclick = ()=>{ openEv = e.id; capture = null; pruneEvents(); renderBody(); updateProgress(); scrollToEl($("evList").querySelector(".ev.open")); };
+  c.appendChild(b);
+  return c;
+}
+function step(n, title, help){
+  const st = document.createElement("div"); st.className = "step";
+  st.innerHTML = "<h3><i>"+n+"</i>"+title+"</h3>"+(help ? "<p>"+help+"</p>" : "");
+  return st;
+}
+function stepText(n, title, help, ph, e, key){
+  const st = step(n, title, help);
+  const ta = document.createElement("textarea"); ta.placeholder = ph; ta.value = e[key];
+  ta.addEventListener("input", ()=>{ e[key] = ta.value; queueSave(); });
+  st.appendChild(ta);
+  return st;
+}
+
+/* Rozpisywanie wpisu: sytuacja -> myśli -> emocje -> odczucia w ciele -> zachowanie */
+function evEditor(e){
+  const c = document.createElement("div"); c.className = "ev open";
+  const head = document.createElement("div"); head.className = "evhead";
+  head.innerHTML = "<b>Rozpisz wpis</b>";
+  const tm = document.createElement("input"); tm.type = "time"; tm.value = e.t; tm.setAttribute("aria-label","Godzina");
+  tm.addEventListener("change", ()=>{ e.t = tm.value; queueSave(); });
+  head.appendChild(tm); c.appendChild(head);
+
+  c.appendChild(stepText(1, "Sytuacja", "Co się stało? Gdzie, kiedy, z kim? Same fakty, jak z kamery.",
+    "np. Szef przy wszystkich powiedział, że raport jest spóźniony.", e, "sit"));
+  c.appendChild(stepText(2, "Myśli", "Co przeszło Ci przez głowę? Zapisz dosłownie, w pierwszej osobie.",
+    "np. „Znowu wyszedłem na nieudacznika”.", e, "th"));
+
+  /* 3. Emocje: przerywaną ramką oznaczone te, które pasują do zaznaczonych odczuć */
+  const st3 = step(3, "Emocje", "Które emocje się pojawiły? Możesz wybrać kilka.");
+  const em = document.createElement("div"); em.className = "emos";
+  const sugNote = document.createElement("p"); sugNote.className = "legend";
+  const chips = {};
+  EMOTIONS.forEach(n=>{
+    const b = document.createElement("button"); b.type = "button"; b.className = "emo"; b.textContent = emoLabel(n);
+    b.setAttribute("aria-pressed", String(e.emo.includes(n)));
+    b.onclick = ()=>{
+      const k = e.emo.indexOf(n);
+      if (k<0) e.emo.push(n); else e.emo.splice(k,1);
+      b.setAttribute("aria-pressed", String(k<0));
+      map.paint(); highlightRows(); queueSave();
+    };
+    chips[n] = b; em.appendChild(b);
+  });
+  function paintSug(){
+    const hits = matchEmotions(e.body).map(m=>m.n);
+    EMOTIONS.forEach(n=>chips[n].classList.toggle("sug", hits.includes(n)));
+    sugNote.textContent = hits.length ? "Przerywana ramka: pasuje do odczuć, które zaznaczyłeś w ciele ("+hits.join(", ")+")." : "";
+    sugNote.hidden = !hits.length;
+  }
+  st3.appendChild(em); st3.appendChild(sugNote);
+  const ox = document.createElement("input"); ox.type = "text"; ox.placeholder = "inne emocje (wpisz)"; ox.value = e.emoX;
+  ox.addEventListener("input", ()=>{ e.emoX = ox.value; queueSave(); });
+  st3.appendChild(ox);
+  c.appendChild(st3);
+
+  /* 4. Odczucia w ciele: zwykle już zaznaczone, więc tylko podsumowanie + „Zmień” */
+  const st4 = step(4, "Odczucia w ciele", "");
+  const sum = document.createElement("p"); sum.className = "bsum";
+  const edit = document.createElement("button"); edit.type = "button"; edit.className = "mini";
+  const map = bodyMap(e, ()=>{ paintSum(); paintSug(); highlightRows(); queueSave(); });
+  map.hidden = e.body.length>0;
+  function paintSum(){
+    sum.textContent = e.body.length ? bodyText(e.body) : "Nic jeszcze nie zaznaczono.";
+    edit.textContent = map.hidden ? (e.body.length ? "Zmień" : "Zaznacz w ciele") : "Zwiń";
+  }
+  edit.onclick = ()=>{ map.hidden = !map.hidden; paintSum(); };
+  st4.appendChild(sum); st4.appendChild(edit); st4.appendChild(map);
+  c.appendChild(st4);
+  paintSum(); paintSug();
+
+  c.appendChild(stepText(5, "Zachowanie", "Co zrobiłeś? A co miałeś ochotę zrobić?",
+    "np. Zamilkłem, a w domu trzasnąłem drzwiami.", e, "beh"));
+
+  const bar = document.createElement("div"); bar.className = "evbar";
+  const ok = document.createElement("button"); ok.className = "btn main"; ok.type = "button"; ok.textContent = "Gotowe";
+  ok.onclick = ()=>{ flushSave(); closeEvent(); };
+  const del = document.createElement("button"); del.className = "btn ghost"; del.type = "button"; del.textContent = "Usuń wpis";
+  del.onclick = ()=>{
+    if (!confirm("Usunąć ten wpis?")) return;
+    data.events = data.events.filter(x=>x!==e); queueSave(); closeEvent();
+  };
+  bar.appendChild(ok); bar.appendChild(del); c.appendChild(bar);
+  return c;
+}
+
+/* Sylwetka do klikania + lista części / odczuć obok + podpowiedzi z infografikami. onChange po każdej zmianie odczuć. */
+function bodyMap(e, onChange){
+  const st = document.createElement("div"); st.className = "bmwrap";
+  const wrap = document.createElement("div"); wrap.className = "bodymap";
+  wrap.innerHTML = bodySvg()+'<div class="bpanel"></div>';
+  const svg = wrap.querySelector("svg"), panel = wrap.querySelector(".bpanel");
+  const legend = document.createElement("p"); legend.className = "legend";
+  const learn = document.createElement("div"); learn.className = "learn";
+  st.appendChild(wrap); st.appendChild(legend); st.appendChild(learn);
+  let region = null, shown = null;      // otwarta część ciała, pokazana infografika
+  svg.addEventListener("click", ev=>{ const r = ev.target.closest("[data-r]"); if (r){ region = r.dataset.r; paint(); } });
+
+  function toggle(id){
+    const k = e.body.indexOf(id);
+    if (k<0) e.body.push(id); else e.body.splice(k,1);
+    paint(); onChange();
+  }
+  function paint(){
+    const typ = new Set();
+    REGIONS.forEach(R=>{ if (R[2].some(x=>e.emo.some(n=>x[2][n]===2))) typ.add(R[0]); });
+    REGIONS.forEach(R=>{
+      const k = R[2].filter(x=>e.body.includes(x[0])).length;
+      svg.querySelectorAll('[data-r="'+R[0]+'"]').forEach(el=>{
+        el.classList.toggle("on", k>0); el.classList.toggle("typ", typ.has(R[0])); el.classList.toggle("sel", R[0]===region);
+      });
+    });
+    panel.innerHTML = "";
+    if (!region){
+      panel.innerHTML = "<h4>Części ciała</h4>";
+      const l = document.createElement("div"); l.className = "rlist";
+      REGIONS.forEach(R=>{
+        const k = R[2].filter(x=>e.body.includes(x[0])).length;
+        const b = document.createElement("button"); b.type = "button"; b.className = k ? "on" : "";
+        b.textContent = R[1]+(k ? " ("+k+")" : "");
+        b.onclick = ()=>{ region = R[0]; paint(); };
+        l.appendChild(b);
+      });
+      panel.appendChild(l);
+    } else {
+      const R = REG[region];
+      const back = document.createElement("button"); back.type = "button"; back.className = "back"; back.textContent = "‹ wszystkie części";
+      back.onclick = ()=>{ region = null; paint(); };
+      panel.appendChild(back);
+      const h = document.createElement("h4"); h.textContent = R[1]; panel.appendChild(h);
+      const l = document.createElement("div"); l.className = "slist";
+      R[2].forEach(x=>{
+        const b = document.createElement("button"); b.type = "button"; b.textContent = x[1];
+        b.setAttribute("aria-pressed", String(e.body.includes(x[0])));
+        b.onclick = ()=>toggle(x[0]);
+        l.appendChild(b);
+      });
+      panel.appendChild(l);
+    }
+    legend.textContent = "Pomarańczowe: zaznaczone odczucia."+(e.emo.length ? " Zielona przerywana linia: gdzie zwykle czuć wybrane emocje." : "");
+    /* nauka: do jakich emocji pasują odczucia (dotknij = infografika) i jak zwykle czuć wybrane emocje */
+    learn.innerHTML = "";
+    const hits = matchEmotions(e.body);
+    if (hits.length){
+      const p = document.createElement("p"); p.innerHTML = "<b>Pasuje do:</b> ";
+      hits.forEach(m=>{
+        const b = document.createElement("button"); b.type = "button"; b.className = "emo sm"+(m.strong ? "" : " weak");
+        b.textContent = emoLabel(m.n)+(e.emo.includes(m.n) ? " ✓" : "");
+        b.setAttribute("aria-pressed", String(shown===m.n));
+        b.onclick = ()=>{ shown = shown===m.n ? null : m.n; paint(); };
+        p.appendChild(b);
+      });
+      learn.appendChild(p);
+      const hint = document.createElement("p"); hint.className = "legend";
+      hint.textContent = "Dotknij emocji, żeby zobaczyć jej infografikę."+(hits.some(m=>!m.strong) ? " Jaśniejsze: możliwe." : "")+(e.emo.length ? " ✓ = wybrana w kroku 3." : "");
+      learn.appendChild(hint);
+    }
+    if (shown && !hits.some(m=>m.n===shown)) shown = null;
+    if (shown){ const d = document.createElement("div"); d.innerHTML = infoCard(shown); learn.appendChild(d.firstChild); }
+    e.emo.forEach(n=>{
+      const typical = Object.values(SYM).filter(x=>x[2][n]===2);
+      if (!typical.length) return;
+      const p = document.createElement("p");
+      p.innerHTML = "<b>"+esc(emoLabel(n))+"</b> zwykle czuć tak: "+typical.map(x=>(e.body.includes(x[0]) ? "✓ " : "")+esc(x[1])).join(", ")+".";
+      learn.appendChild(p);
+    });
+    learn.hidden = !learn.childNodes.length;
+  }
+  st.paint = paint;
+  paint();
+  return st;
+}
+$("evAdd").onclick = ()=>{
+  const e = newEvent(); data.events.push(e); openEv = e.id; capture = null; renderBody();
+  scrollToEl($("evList").querySelector(".ev.open"));
+};
+
+function rowEl(o){
+  const value = o.getV();
+  const row = document.createElement("div");
+  row.className = "row" + (value!=null?" done":"");
+  const head = document.createElement("div"); head.className = "name";
+  head.innerHTML = '<span class="num">'+o.num+'</span>';
+
+  let hint = null, cope = null;
+  if (!o.custom){
+    const b = document.createElement("button");
+    b.className = "label"; b.textContent = emoLabel(o.name); b.setAttribute("aria-expanded","false");
+    hint = document.createElement("div"); hint.className = "hint"; hint.hidden = true;
+    const d = DESC[o.name];
+    hint.innerHTML = "<span><em>Ciało:</em> "+d[0]+"</span><span><em>Myśl:</em> "+d[1]+
+      "</span><span><em>Zachowanie:</em> "+d[2]+"</span><span><em>Kiedy:</em> "+d[3]+
+      "</span><span><em>Natura:</em> "+d[4]+"</span><span><em>Bóg olimpijski:</em> "+d[5]+"</span>";
+    b.onclick = ()=>{ const open = hint.hidden; hint.hidden = !open; b.setAttribute("aria-expanded", String(open)); };
+    head.appendChild(b);
+    const g = document.createElement("span"); g.className = "grow"; head.appendChild(g);
+    cope = document.createElement("div"); cope.className = "copewrap"; cope.hidden = true;
+    const hb = document.createElement("button");
+    hb.className = "mini"; hb.type = "button"; hb.textContent = "Rady"; hb.title = "Jak sobie radzić"; hb.setAttribute("aria-expanded","false");
+    hb.onclick = ()=>{
+      if (!cope.firstChild){      /* infografika powstaje dopiero przy pierwszym otwarciu */
+        cope.innerHTML = infoCard(o.name)+'<button class="mini more" type="button" aria-expanded="false">Więcej: opis i źródła</button><div class="cope" hidden>'+copeHtml(o.name)+'</div>';
+        const more = cope.querySelector(".more"), txt = cope.querySelector(".cope");
+        more.onclick = ()=>{ txt.hidden = !txt.hidden; more.setAttribute("aria-expanded", String(!txt.hidden)); };
+      }
+      cope.hidden = !cope.hidden; hb.classList.toggle("has", !cope.hidden); hb.setAttribute("aria-expanded", String(!cope.hidden)); };
+    head.appendChild(hb);
+  } else {
+    const c = data.customs[o.index];
+    const inp = document.createElement("input");
+    inp.type="text"; inp.value = c.n||""; inp.placeholder = "nazwij uczucie…";
+    inp.addEventListener("input", ()=>{ c.n = inp.value; queueSave(); });
+    head.appendChild(inp);
+  }
+
+  const cbtn = document.createElement("button");
+  cbtn.className = "mini"; cbtn.type = "button";
+  const setBtn = ()=>{ const has = o.getC().trim()!==""; cbtn.className = "mini"+(has?" has":""); cbtn.textContent = has?"Komentarz ✓":"Komentarz"; };
+  head.appendChild(cbtn);
+  if (o.custom){
+    const del = document.createElement("button");
+    del.className = "mini"; del.type = "button"; del.textContent = "Usuń";
+    del.onclick = ()=>{ if(confirm("Usunąć to uczucie z tego dnia?")){ data.customs.splice(o.index,1); render(); queueSave(); } };
+    head.appendChild(del);
+  }
+  row.appendChild(head);
+  if (hint) row.appendChild(hint);
+  if (cope) row.appendChild(cope);
+
+  const ta = document.createElement("textarea");
+  ta.className = "cmt"; ta.placeholder = "Komentarz: co się działo, co poczułem(am)…";
+  ta.value = o.getC(); ta.hidden = ta.value.trim()==="";
+  ta.addEventListener("input", ()=>{ o.setC(ta.value); setBtn(); queueSave(); });
+  cbtn.onclick = ()=>{ ta.hidden = !ta.hidden; if(!ta.hidden) ta.focus(); };
+  setBtn();
+  row.appendChild(ta);
+
+  const chips = document.createElement("div"); chips.className = "chips";
+  for(let v=0;v<=4;v++){
+    const id = o.group+"_"+v;
+    const inp = document.createElement("input");
+    inp.type="radio"; inp.name=o.group; inp.value=v; inp.id=id; inp.checked = (value===v);
+    inp.addEventListener("change", ()=>{
+      o.setV(v);
+      row.classList.add("done");
+      updateProgress();
+      queueSave();
+    });
+    const lab = document.createElement("label"); lab.setAttribute("for",id); lab.textContent = v;
+    chips.appendChild(inp); chips.appendChild(lab);
+  }
+  row.appendChild(chips);
+  return row;
+}
+
+function queueSave(){
+  clearTimeout(saveTimer);
+  $("saved").className = "";
+  $("saved").textContent = "zapisywanie…";
+  saveTimer = setTimeout(save, 400);
+  updateProgress();
+}
+function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; save(); } }
+function save(){
+  saveTimer = null;
+  const el = $("saved");
+  const key = "emo:"+current;
+  if (!hasContent(data)){ lsDel(key); el.className = ""; el.textContent = ""; return true; }
+  const t = new Date();
+  data.updated = t.toISOString();
+  const ok = lsSet(key, Object.assign({}, data, {events: data.events.filter(evHas)}));
+  if (ok){ el.className = ""; el.textContent = "zapisano "+hhmm(t); }
+  else { el.className = "warn"; el.textContent = "zapis nieudany — pobierz kopię"; }
+  return ok;
+}
+function load(dateStr){
+  flushSave();
+  current = dateStr; openEv = null; capture = null;
+  const stored = lsGet("emo:"+current);
+  data = normalize(stored);
+  $("saved").className = "";
+  if (stored && stored.updated){
+    const t = new Date(stored.updated);
+    $("saved").textContent = "zapisano "+t.getDate()+"."+String(t.getMonth()+1).padStart(2,"0")+" "+hhmm(t);
+  } else $("saved").textContent = "";
+  render();
+}
+function shift(n){
+  const d = parseISO(current); d.setDate(d.getDate()+n);
+  if (iso(d) > todayISO()) return;
+  load(iso(d));
+}
+
+$("prev").onclick = ()=>shift(-1);
+$("next").onclick = ()=>shift(1);
+$("picker").onchange = e => { if(e.target.value) load(e.target.value); };
+$("addCustom").onclick = ()=>{ data.customs.push({n:"",v:null,c:""}); render(); queueSave(); };
+$("clearBtn").onclick = ()=>{
+  if(!confirm("Wyczyścić wszystkie oceny, komentarze, sytuacje i Man cave z tego dnia?")) return;
+  data = newDay(); render(); queueSave();
+};
+window.addEventListener("pagehide", flushSave);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushSave(); });
+
+/* ---------- Man cave ---------- */
+/* [id (zapisywane w dniu - nie zmieniać), ikona, nazwa, opis, raz w miesiącu] */
+const MAN = [
+  ["spacer","🌲","15 min spaceru w naturze","bez telefonu i słuchawek"],
+  ["nauka","📘","15 min nauki","1 paragraf"],
+  ["omega","🐟","Omega-3","ryby"],
+  ["witd","☀️","Witamina D",""],
+  ["mgzn","🥜","Magnez + cynk","orzechy, kakao"],
+  ["cwicz","💪","15 min ćwiczeń",""],
+  ["tech","🔧","30 min technicznej roboty","z męskim audiobookiem lub muzyką"],
+  ["meet","🤝","Spotkanie w męskim gronie","1 na miesiąc",true],
+  ["medyt","🧘","20 min medytacji",""],
+  ["sen","🌙","Stałe pory snu",""],
+  ["alko","🚫","Bez alkoholu",""],
+  ["napar","🍵","Napar","imbir, cynamon, cytryna, miód"]
+];
+const MAN_DAILY = MAN.filter(x=>!x[4]);
+const MAN_RATE = ["słabo","poniżej normy","w normie","mocno","pełna moc"];
+const C_RATE = "#C08A2C", C_HAB = "#3598BF", C_LAB = "#EC5A57", C_SURF = "#121A2B";
+let manRange = 30;
+function manHas(m){ return !!m && (m.c.length > 0 || m.r != null || !!m.lab); }
+function manDone(m){ return MAN_DAILY.filter(x=>m.c.includes(x[0])).length; }
+function fnum(n, k){ return n==null ? "–" : n.toFixed(k==null ? 1 : k).replace(".", ","); }
+function mean(a){ return a.length ? a.reduce((s,x)=>s+x, 0)/a.length : null; }
+function labNmol(l){ return l && l.tt > 0 ? l.tt*(l.u==="ngml" ? 3.467 : l.u==="ngdl" ? 0.03467 : 1) : null; }
+/* wolny testosteron (nmol/l) wzorem Vermeulena (1999): Kshbg 1e9 l/mol, Kalb 3,6e4 l/mol, albumina 69 kDa */
+function freeT(l){
+  const tt = labNmol(l); if (!tt || !(l.shbg > 0)) return null;
+  const albGl = l.alb > 0 ? (l.au==="gdl" ? l.alb*10 : l.alb) : 43;
+  const N = 1 + 3.6e4*albGl/69000, T = tt*1e-9, S = l.shbg*1e-9, a = N*1e9, b = N + 1e9*(S - T);
+  return (-b + Math.sqrt(b*b + 4*a*T))/(2*a)*1e9;
+}
+function dayData(date){ return date===current ? data : normalize(lsGet("emo:"+date)); }
+function shortDate(date){ const d = parseISO(date); return d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); }
+function meetThisMonth(){
+  if (data.man.c.includes("meet")) return current;
+  const ym = current.slice(0,7);
+  for (const k of dayKeys()) if (k.slice(4,11)===ym && k.slice(4)!==current && normalize(lsGet(k)).man.c.includes("meet")) return k.slice(4);
+  return null;
+}
+function reactorSvg(done, total){
+  const pt = (a, r)=>[(60 + r*Math.sin(a*Math.PI/180)).toFixed(1), (60 - r*Math.cos(a*Math.PI/180)).toFixed(1)];
+  const seg = 360/total, full = done >= total; let p = "";
+  for (let i = 0; i < total; i++){
+    const a = pt(i*seg + 3, 46), b = pt((i+1)*seg - 3, 46);
+    p += '<path d="M'+a[0]+' '+a[1]+' A46 46 0 0 1 '+b[0]+' '+b[1]+'" stroke="'+(i < done ? C_HAB : "#22304C")+'" stroke-width="9" fill="none"/>';
+  }
+  return '<svg class="reactor" viewBox="0 0 120 120" role="img" aria-label="'+done+' z '+total+' nawyków">'+
+    '<circle cx="60" cy="60" r="57" fill="none" stroke="#1B2740" stroke-width="1.5"/>'+p+
+    '<circle cx="60" cy="60" r="31" fill="#0E1A2E" stroke="#2B4A6E" stroke-width="2"/>'+
+    '<circle cx="60" cy="60" r="19" fill="'+(full ? C_RATE : done ? "#1F4F6B" : "#16233A")+'" stroke="'+(full ? "#F2C56B" : C_HAB)+'" stroke-width="2"/>'+
+    '<text x="60" y="65.5" text-anchor="middle" font-size="16" font-weight="700" fill="'+(full ? "#0A0F1A" : "#E8EDF5")+'">'+done+'</text></svg>';
+}
+function renderMan(){
+  const m = data.man, done = manDone(m), tot = MAN_DAILY.length;
+  $("manHero").innerHTML = reactorSvg(done, tot)+'<div><div class="k">MAN CAVE</div><div class="t">'+done+' z '+tot+'</div><div class="s">'+
+    (done >= tot ? "komplet — pełna moc" : "nawyków "+(current===todayISO() ? "dziś" : "tego dnia"))+'</div></div>';
+  const meet = meetThisMonth();
+  $("manList").innerHTML = MAN.map(x=>{
+    const sub = x[4] ? x[3]+" · w tym miesiącu: "+(meet ? "✔ "+shortDate(meet) : "jeszcze nie") : x[3];
+    return '<button class="mi" data-id="'+x[0]+'" aria-pressed="'+m.c.includes(x[0])+'"><span class="ic" aria-hidden="true">'+x[1]+'</span>'+
+      '<span class="tx"><b>'+esc(x[2])+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span><span class="bx" aria-hidden="true"></span></button>';
+  }).join("");
+  $("manRate").innerHTML = MAN_RATE.map((t,i)=>'<button data-r="'+(i+1)+'" aria-pressed="'+(m.r===i+1)+'"><b>'+(i+1)+'</b><small>'+t+'</small></button>').join("");
+  fillLab(); renderTrend(); updateProgress();
+}
+$("manList").onclick = e=>{
+  const b = e.target.closest(".mi"); if (!b) return;
+  const id = b.dataset.id, c = data.man.c;
+  data.man.c = c.includes(id) ? c.filter(x=>x!==id) : c.concat(id);
+  queueSave(); renderMan();
+};
+$("manRate").onclick = e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  const r = Number(b.dataset.r); data.man.r = data.man.r===r ? null : r;
+  queueSave(); renderMan();
+};
+$("manRng").onclick = e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  manRange = Number(b.dataset.n);
+  [...$("manRng").children].forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+  renderTrend();
+};
+/* wynik badania krwi */
+function fillLab(){
+  const l = data.man.lab;
+  const set = (id, v)=>{ if (document.activeElement!==$(id)) $(id).value = v; };
+  set("labTT", l ? String(l.tt).replace(".", ",") : "");
+  set("labS", l && l.shbg ? String(l.shbg).replace(".", ",") : "");
+  set("labA", l && l.alb ? String(l.alb).replace(".", ",") : "");
+  $("labU").value = l ? l.u : "nmol"; $("labAU").value = l ? l.au : "gl"; $("labStd").checked = !!(l && l.std);
+  if (l) $("labBox").open = true;
+  labOut();
+}
+function labOut(){
+  const l = data.man.lab, o = $("labOut");
+  $("labSum").textContent = l ? "Badanie krwi z tego dnia: "+fnum(labNmol(l))+" nmol/l" : "＋ Wpisz wynik badania z tego dnia";
+  if (!l){ o.textContent = "Wpisz wynik w dniu, w którym było pobranie krwi. Najpierw testosteron całkowity."; return; }
+  const f = freeT(l);
+  o.textContent = "= "+fnum(labNmol(l))+" nmol/l · "+(f!=null
+    ? "wolny testosteron ≈ "+fnum(f,2)+" nmol/l ("+Math.round(f*1000)+" pmol/l, wzór Vermeulena"+(l.alb ? "" : ", albumina przyjęta 43 g/l")+")"
+    : "wolny testosteron: dopisz SHBG")+(l.std ? "" : " · zaznacz warunki, jeśli były standardowe");
+}
+function readLab(){
+  const num = id=>{ const v = parseFloat(String($(id).value).replace(",", ".")); return v > 0 ? v : null; };
+  const tt = num("labTT");
+  data.man.lab = tt ? {tt, u:$("labU").value, shbg:num("labS"), alb:num("labA"), au:$("labAU").value, std:$("labStd").checked} : null;
+  queueSave(); labOut(); renderTrend();
+}
+["labTT","labS","labA"].forEach(id=>$(id).addEventListener("input", readLab));
+["labU","labAU","labStd"].forEach(id=>$(id).addEventListener("change", readLab));
+/* trend: dni do dziś i wszystkie badania */
+function trendDays(n){
+  const out = [], end = parseISO(todayISO());
+  for (let i = n-1; i >= 0; i--){
+    const t = new Date(end); t.setDate(end.getDate()-i);
+    const date = iso(t), d = dayData(date);
+    out.push({date, r:d.man.r, h:manHas(d.man) ? manDone(d.man) : null, lab:labNmol(d.man.lab)});
+  }
+  return out;
+}
+function labAll(){
+  const dates = dayKeys().map(k=>k.slice(4)); if (!dates.includes(current)) dates.push(current);
+  return dates.sort().map(date=>{ const l = dayData(date).man.lab; return l ? {date, v:labNmol(l), f:freeT(l), std:l.std} : null; }).filter(Boolean);
+}
+function trendSummary(){
+  const d28 = trendDays(28), out = [];
+  const last = d28.slice(14).map(x=>x.r).filter(v=>v!=null), prev = d28.slice(0,14).map(x=>x.r).filter(v=>v!=null);
+  if (last.length >= 4 && prev.length >= 4){
+    const dl = mean(last) - mean(prev);
+    out.push("Samopoczucie: "+(dl >= 0.3 ? "↑ rośnie" : dl <= -0.3 ? "↓ spada" : "→ bez wyraźnej zmiany")+
+      " (średnio "+fnum(mean(last))+" w ostatnich 14 dniach, "+fnum(mean(prev))+" w 14 wcześniejszych).");
+  } else out.push("Samopoczucie: za mało ocen na trend (potrzeba co najmniej 4 w każdym z dwóch okresów po 14 dni).");
+  const hs = d28.slice(14).map(x=>x.h).filter(v=>v!=null);
+  if (hs.length) out.push("Nawyki: średnio "+fnum(mean(hs))+" z "+MAN_DAILY.length+" dziennie (ostatnie 14 dni).");
+  const dn = trendDays(manRange), hi = dn.filter(x=>x.r!=null && x.h!=null && x.h >= 8).map(x=>x.r), lo = dn.filter(x=>x.r!=null && (x.h==null || x.h < 8)).map(x=>x.r);
+  if (hi.length >= 3 && lo.length >= 3) out.push("Dni z co najmniej 8 nawykami: ocena średnio "+fnum(mean(hi))+"; pozostałe dni: "+fnum(mean(lo))+".");
+  const labs = labAll();
+  if (labs.length >= 2){
+    const a = labs[labs.length-1], b = labs[labs.length-2], pc = (a.v - b.v)/b.v*100;
+    out.push("Testosteron: ostatni wynik "+fnum(a.v)+" nmol/l, poprzedni "+fnum(b.v)+" ("+(pc >= 0 ? "+" : "−")+fnum(Math.abs(pc),0)+"%). "+
+      (Math.abs(pc) < 20 ? "To mieści się w zwykłej zmienności (do ok. 20%)." : (pc > 0 ? "↑ Wyraźny wzrost" : "↓ Wyraźny spadek")+" — potwierdź drugim badaniem."));
+  } else if (labs.length===1) out.push("Testosteron: jeden wynik ("+fnum(labs[0].v)+" nmol/l). Do porównania potrzebny drugi.");
+  else out.push("Testosteron: brak wyników. Czy rośnie, pokaże dopiero badanie krwi (zasady pod spodem).");
+  return out;
+}
+function barPath(x0, x1, y, base){
+  const r = Math.min(4, (x1-x0)/2, base-y);
+  return "M"+x0.toFixed(1)+" "+base+"V"+(y+r).toFixed(1)+"Q"+x0.toFixed(1)+" "+y.toFixed(1)+" "+(x0+r).toFixed(1)+" "+y.toFixed(1)+
+    "H"+(x1-r).toFixed(1)+"Q"+x1.toFixed(1)+" "+y.toFixed(1)+" "+x1.toFixed(1)+" "+(y+r).toFixed(1)+"V"+base+"Z";
+}
+/* jeden SVG, dwa panele na wspólnej osi dni (bez dwóch skal na jednym wykresie) */
+function trendSvg(days){
+  const W = 320, L = 24, R = 44, top = 18, h1 = 92, gap = 34, h2 = 66, n = days.length, pw = W-L-R, band = pw/n;
+  const x = i=>L + band*(i+0.5), y1 = v=>top + h1 - (v-1)/4*h1, base2 = top+h1+gap+h2, y2 = v=>base2 - v/MAN_DAILY.length*h2, H = base2 + 18;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" tabindex="0" aria-label="Ocena 1–5 i liczba nawyków z ostatnich '+n+' dni. Strzałki zmieniają dzień.">';
+  s += '<text x="'+L+'" y="10" class="ct">Jak męsko się czuję (1–5)</text>';
+  [1,2,3,4,5].forEach(v=>{ s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y1(v)+'" y2="'+y1(v)+'" class="gl"/>'+(v%2 ? '<text x="'+(L-6)+'" y="'+(y1(v)+3)+'" class="tk" text-anchor="end">'+v+'</text>' : ''); });
+  const ma = days.map((d,i)=>{ const w = days.slice(Math.max(0,i-6), i+1).map(z=>z.r).filter(v=>v!=null); return w.length >= 3 ? mean(w) : null; });
+  let path = "", pen = false, lastMa = -1;
+  ma.forEach((v,i)=>{ if (v==null){ pen = false; return; } path += (pen ? "L" : "M")+x(i).toFixed(1)+" "+y1(v).toFixed(1); pen = true; lastMa = i; });
+  if (path) s += '<path d="'+path+'" stroke="'+C_RATE+'" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';
+  days.forEach((d,i)=>{ if (d.r!=null) s += '<circle cx="'+x(i).toFixed(1)+'" cy="'+y1(d.r)+'" r="4" fill="'+C_RATE+'" stroke="'+C_SURF+'" stroke-width="2"/>'; });
+  if (lastMa >= 0) s += '<text x="'+(W-R+6)+'" y="'+(y1(ma[lastMa])+3).toFixed(1)+'" class="vl">'+fnum(ma[lastMa])+'</text><text x="'+(W-R+6)+'" y="'+(y1(ma[lastMa])+14).toFixed(1)+'" class="tk">śr. 7 dni</text>';
+  else if (!days.some(d=>d.r!=null)) s += '<text x="'+(L+pw/2)+'" y="'+(top+h1/2+3)+'" class="tk" text-anchor="middle">brak ocen w tym okresie</text>';
+  s += '<text x="'+L+'" y="'+(top+h1+gap-8)+'" class="ct">Nawyki: zrobione z '+MAN_DAILY.length+'</text>';
+  [0,5,10].forEach(v=>{ s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y2(v)+'" y2="'+y2(v)+'" class="gl"/><text x="'+(L-6)+'" y="'+(y2(v)+3)+'" class="tk" text-anchor="end">'+v+'</text>'; });
+  const bw = Math.min(24, band-2);
+  days.forEach((d,i)=>{ if (d.h) s += '<path d="'+barPath(x(i)-bw/2, x(i)+bw/2, y2(d.h), base2)+'" fill="'+C_HAB+'"/>'; });
+  const li = days.length-1;
+  if (days[li].h!=null) s += '<text x="'+(W-R+6)+'" y="'+(y2(days[li].h)+3).toFixed(1)+'" class="vl">'+days[li].h+'</text><text x="'+(W-R+6)+'" y="'+(y2(days[li].h)+14).toFixed(1)+'" class="tk">dziś</text>';
+  [0, Math.floor(li/2), li].forEach((i,k)=>{ s += '<text x="'+x(i).toFixed(1)+'" y="'+(base2+13)+'" class="tk" text-anchor="'+(k===0 ? "start" : k===2 ? "end" : "middle")+'">'+shortDate(days[i].date)+'</text>'; });
+  s += '<line class="cx" x1="0" x2="0" y1="'+top+'" y2="'+base2+'" visibility="hidden"/>';
+  days.forEach((d,i)=>{ s += '<rect data-i="'+i+'" x="'+(L+band*i).toFixed(1)+'" y="'+top+'" width="'+band.toFixed(2)+'" height="'+(base2-top)+'" fill="transparent"/>'; });
+  return s+'</svg>';
+}
+function labSvg(labs){
+  if (!labs.length) return '<p class="note" style="margin:4px 0 0">Brak wyników. Po badaniu wpisz je w dniu pobrania krwi (sekcja „Testosteron: wynik badania krwi” wyżej).</p>';
+  const W = 320, L = 24, R = 44, top = 10, h = 110, base = top+h, H = base+18;
+  const vmax = Math.max(30, Math.ceil(Math.max(...labs.map(z=>z.v))*1.15/10)*10), y = v=>base - v/vmax*h;
+  const t0 = parseISO(labs[0].date).getTime(), t1 = parseISO(labs[labs.length-1].date).getTime();
+  const x = d=>t1===t0 ? L+(W-L-R)/2 : L + (parseISO(d).getTime()-t0)/(t1-t0)*(W-L-R);
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" tabindex="0" aria-label="Wyniki testosteronu całkowitego: '+labs.length+'">';
+  for (let v = 0; v <= vmax; v += 10) s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" class="gl"/><text x="'+(L-6)+'" y="'+(y(v)+3)+'" class="tk" text-anchor="end">'+v+'</text>';
+  s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(9.2)+'" y2="'+y(9.2)+'" class="rf"/><text x="'+(W-R+6)+'" y="'+(y(9.2)+3)+'" class="tk">9,2</text><text x="'+(W-R+6)+'" y="'+(y(9.2)+13)+'" class="tk">granica</text>';
+  if (labs.length > 1) s += '<path d="'+labs.map((z,i)=>(i ? "L" : "M")+x(z.date).toFixed(1)+" "+y(z.v).toFixed(1)).join("")+'" stroke="'+C_LAB+'" stroke-width="2" fill="none" stroke-linejoin="round"/>';
+  labs.forEach((z,j)=>{ s += '<circle cx="'+x(z.date).toFixed(1)+'" cy="'+y(z.v).toFixed(1)+'" r="5" fill="'+C_LAB+'" stroke="'+C_SURF+'" stroke-width="2"/>'; });
+  const z = labs[labs.length-1];
+  s += '<text x="'+Math.min(x(z.date)+8, W-R+6).toFixed(1)+'" y="'+(y(z.v)-8).toFixed(1)+'" class="vl">'+fnum(z.v)+'</text>';
+  s += '<text x="'+L+'" y="'+(base+13)+'" class="tk">'+shortDate(labs[0].date)+'</text>'+(labs.length > 1 ? '<text x="'+(W-R)+'" y="'+(base+13)+'" class="tk" text-anchor="end">'+shortDate(z.date)+'</text>' : '');
+  s += '<line class="cx" x1="0" x2="0" y1="'+top+'" y2="'+base+'" visibility="hidden"/>';
+  labs.forEach((z,j)=>{ s += '<circle data-i="'+j+'" cx="'+x(z.date).toFixed(1)+'" cy="'+y(z.v).toFixed(1)+'" r="14" fill="transparent"/>'; });
+  return s+'</svg>';
+}
+/* dotknięcie / najechanie: pionowa linia + dymek z wartościami; strzałki na klawiaturze */
+function bindChart(box, n, text, xOf){
+  const svg = box.querySelector("svg"); if (!svg) return;
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  const cx = svg.querySelector(".cx"); let cur = -1;
+  const show = i=>{
+    cur = Math.max(0, Math.min(n-1, i)); const xx = xOf(cur);
+    cx.setAttribute("x1", xx); cx.setAttribute("x2", xx); cx.setAttribute("visibility", "visible");
+    tip.textContent = text(cur); tip.hidden = false;
+    const sc = svg.getBoundingClientRect().width/320, half = tip.offsetWidth/2;
+    tip.style.left = Math.max(half, Math.min(box.clientWidth-half, xx*sc))+"px";
+  };
+  const hide = ()=>{ tip.hidden = true; cx.setAttribute("visibility", "hidden"); };
+  const hit = e=>{ const t = e.target.closest("[data-i]"); if (t) show(Number(t.dataset.i)); };
+  svg.addEventListener("pointermove", hit); svg.addEventListener("pointerdown", hit);
+  svg.addEventListener("pointerleave", e=>{ if (e.pointerType==="mouse") hide(); });
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e=>{
+    if (e.key!=="ArrowLeft" && e.key!=="ArrowRight") return;
+    e.preventDefault(); show((cur < 0 ? n-1 : cur) + (e.key==="ArrowLeft" ? -1 : 1));
+  });
+}
+function renderTrend(){
+  if ($("pMan").hidden) return;
+  const days = trendDays(manRange), labs = labAll();
+  $("manSum").innerHTML = trendSummary().map(t=>"<li>"+esc(t)+"</li>").join("");
+  $("manChart").innerHTML = trendSvg(days);
+  const svg = $("manChart").querySelector("svg");
+  bindChart($("manChart"), days.length, i=>{ const d = days[i], dt = parseISO(d.date);
+      return DAYS[dt.getDay()].slice(0,3).toLowerCase()+" "+shortDate(d.date)+" · ocena "+(d.r!=null ? d.r+"/5" : "–")+" · nawyki "+(d.h!=null ? d.h+"/"+MAN_DAILY.length : "–")+(d.lab ? " · T "+fnum(d.lab)+" nmol/l" : ""); },
+    i=>{ const r = svg.querySelector('rect[data-i="'+i+'"]'); return Number(r.getAttribute("x")) + Number(r.getAttribute("width"))/2; });
+  $("labChart").innerHTML = labSvg(labs);
+  const ls = $("labChart").querySelector("svg");
+  if (ls) bindChart($("labChart"), labs.length, j=>{ const z = labs[j];
+      return shortDate(z.date)+" "+z.date.slice(0,4)+" · "+fnum(z.v)+" nmol/l"+(z.f!=null ? " · wolny "+fnum(z.f,2) : "")+(z.std ? " · warunki ✔" : " · warunki ?"); },
+    j=>Number(ls.querySelector('circle[data-i="'+j+'"]').getAttribute("cx")));
+  const rows = days.filter(d=>d.r!=null || d.h!=null || d.lab).reverse();
+  $("manTable").innerHTML = rows.length ? '<table class="mt"><tr><th>Dzień</th><th>Ocena 1–5</th><th>Nawyki</th><th>Testosteron</th></tr>'+
+    rows.map(d=>"<tr><td>"+shortDate(d.date)+"</td><td>"+(d.r!=null ? d.r : "–")+"</td><td>"+(d.h!=null ? d.h+"/"+MAN_DAILY.length : "–")+"</td><td>"+(d.lab ? fnum(d.lab)+" nmol/l" : "–")+"</td></tr>").join("")+"</table>"
+    : '<p class="note" style="margin:6px 0 0">Brak danych w tym okresie.</p>';
+}
+
+/* ---------- Raport (historia → PDF / wydruk) ---------- */
+function reportBody(from, to, skipZero){
+  let html = "", days = 0, entries = 0;
+  for (const k of dayKeys()){
+    const date = k.slice(4);
+    if ((from && date < from) || (to && date > to)) continue;
+    const d = normalize(lsGet(k));
+    const items = [];
+    EMOTIONS.forEach((n,i)=>items.push({n, v:d.ratings[i], c:(d.comments[i]||"").trim()}));
+    d.customs.forEach(c=>items.push({n:(c.n||"").trim()||"(własne uczucie)", v:c.v, c:(c.c||"").trim()}));
+    const shown = items.filter(x => x.c || (x.v!=null && (x.v>0 || !skipZero)));
+    const evs = d.events.filter(evHas);
+    if (!shown.length && !evs.length && !manHas(d.man)) continue;
+    days++; entries += shown.length + evs.length + (manHas(d.man) ? 1 : 0);
+    html += '<section class="day"><h2>'+esc(longDate(date))+'</h2>';
+    shown.forEach(x=>{
+      html += '<div class="item"><div class="head"><span class="en">'+esc(x.n)+'</span>'+
+        (x.v!=null ? '<span class="sc">skala '+x.v+' z 4 — '+SCALE[x.v]+'</span>' : '<span class="sc">bez oceny</span>')+'</div>'+
+        (x.c ? '<div class="cm">'+esc(x.c).replace(/\n/g,"<br>")+'</div>' : '')+'</div>';
+    });
+    evs.forEach((e,j)=>{
+      const f = [["Sytuacja",e.sit],["Myśli",e.th],["Emocje",evEmos(e).join(", ")],["Ciało",bodyText(e.body)],["Zachowanie",e.beh]].filter(x=>x[1].trim());
+      html += '<div class="rev"><div class="evh">Sytuacja '+(j+1)+(e.t ? ' · '+esc(e.t) : '')+'</div>'+
+        f.map(x=>'<div class="cm"><b>'+x[0]+':</b> '+esc(x[1].trim()).replace(/\n/g,"<br>")+'</div>').join("")+'</div>';
+    });
+    if (manHas(d.man)){
+      const names = MAN.filter(x=>d.man.c.includes(x[0])).map(x=>x[2]), l = d.man.lab, n = labNmol(l), f = freeT(l);
+      html += '<div class="rman"><div class="evh">Man cave · '+manDone(d.man)+' z '+MAN_DAILY.length+
+        (d.man.r ? ' · samopoczucie '+d.man.r+'/5 ('+MAN_RATE[d.man.r-1]+')' : '')+'</div>'+
+        (names.length ? '<div class="cm">'+esc(names.join(", "))+'</div>' : '')+
+        (n ? '<div class="cm"><b>Badanie krwi:</b> testosteron całkowity '+fnum(n)+' nmol/l'+(f!=null ? ', wolny ≈ '+fnum(f,2)+' nmol/l' : '')+
+          (l.std ? ', warunki standardowe' : '')+'</div>' : '')+'</div>';
+    }
+    html += '</section>';
+  }
+  return {html, days, entries};
+}
+function renderPreview(){
+  const r = reportBody($("fFrom").value, $("fTo").value, $("fSkip").checked);
+  $("preview").innerHTML = r.days
+    ? '<div class="rep"><div class="sum">Dni: '+r.days+' · wpisy: '+r.entries+'</div>'+r.html+'</div>'
+    : '<p class="note" style="margin:0">Brak zapisanych wpisów w tym zakresie.</p>';
+  return r;
+}
+function openHistory(){
+  flushSave();
+  const keys = dayKeys();
+  $("fFrom").value = keys.length ? keys[0].slice(4) : "";
+  $("fTo").value = keys.length ? keys[keys.length-1].slice(4) : "";
+  $("hist").hidden = false; $("main").hidden = true; window.scrollTo(0,0);
+  renderPreview();
+}
+function closeHistory(){ $("hist").hidden = true; $("main").hidden = false; }
+$("histBtn").onclick = openHistory;
+$("histClose").onclick = closeHistory;
+["fFrom","fTo","fSkip"].forEach(id=>$(id).addEventListener("change", renderPreview));
+function reportDoc(){
+  const r = renderPreview();
+  if (!r.days){ alert("Brak wpisów w tym zakresie."); return null; }
+  const range = ($("fFrom").value||"…")+" — "+($("fTo").value||"…");
+  const body = '<div class="rep"><h1>Dziennik emocji</h1><div class="sum">Okres: '+range+' · dni: '+r.days+' · wpisy: '+r.entries+'</div>'+r.html+'</div>';
+  return { range, body, title:"Dziennik emocji "+range,
+    doc:'<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dziennik emocji '+range+
+      '</title><style>body{margin:16px}'+REPORT_CSS+'</style></head><body>'+body+'</body></html>' };
+}
+function rangeName(ext){ return "dziennik-emocji-"+($("fFrom").value||"start")+"_"+($("fTo").value||todayISO())+"."+ext; }
+$("pdfBtn").onclick = ()=>{
+  const x = reportDoc(); if (!x) return;
+  if (window.Android && Android.printHtml){ Android.printHtml(x.doc, x.title); return; }
+  // przeglądarka i iPhone: drukujemy tę samą stronę (nowe okno w aplikacji z ekranu początkowego bywa blokowane)
+  $("printArea").innerHTML = '<style>'+REPORT_CSS+'</style>'+x.body;
+  document.body.classList.add("printing");
+  window.print();
+};
+window.addEventListener("afterprint", ()=>document.body.classList.remove("printing"));
+$("htmlBtn").onclick = ()=>{ const x = reportDoc(); if (x) saveFile(rangeName("html"), "text/html", x.doc, "report"); };
+/* CSV dla Excela: średnik, UTF-8 z BOM (polskie znaki), wiersz na ocenę i wiersz na sytuację */
+function csvText(from, to, skipZero){
+  const q = v => { v = v==null ? "" : String(v); return /[;"\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const rows = [["Data","Godzina","Rodzaj","Emocja","Ocena 0-4","Opis oceny","Komentarz","Sytuacja","Myśli","Odczucia w ciele","Zachowanie",
+    "Man cave: zrobione","Man cave: ocena 1-5","Testosteron nmol/l"]];
+  for (const k of dayKeys()){
+    const date = k.slice(4);
+    if ((from && date < from) || (to && date > to)) continue;
+    const d = normalize(lsGet(k));
+    const rate = (kind, n, v, c)=>{ c = (c||"").trim();
+      if (c || (v!=null && (v>0 || !skipZero))) rows.push([date,"",kind,n,v==null?"":v,v==null?"":SCALE[v],c,"","","",""]); };
+    EMOTIONS.forEach((n,i)=>rate("ocena", n, d.ratings[i], d.comments[i]));
+    d.customs.forEach(c=>rate("własne uczucie", (c.n||"").trim()||"(własne uczucie)", c.v, c.c));
+    d.events.filter(evHas).forEach(e=>rows.push([date, e.t||"", "sytuacja", evEmos(e).join(", "), "", "", "",
+      e.sit.trim(), e.th.trim(), bodyText(e.body), e.beh.trim()]));
+    if (manHas(d.man)) rows.push([date,"","man cave","","","","","","","","",
+      MAN.filter(x=>d.man.c.includes(x[0])).map(x=>x[2]).join(", "), d.man.r||"", labNmol(d.man.lab) ? fnum(labNmol(d.man.lab),2) : ""]);
+  }
+  const W = rows[0].length;
+  return { text:"\ufeff"+rows.map(r=>r.concat(Array(W-r.length).fill("")).map(q).join(";")).join("\r\n")+"\r\n", rows:rows.length-1 };
+}
+$("csvBtn").onclick = ()=>{
+  flushSave();
+  const c = csvText($("fFrom").value, $("fTo").value, $("fSkip").checked);
+  if (!c.rows){ alert("Brak wpisów w tym zakresie."); return; }
+  saveFile(rangeName("csv"), "text/csv", c.text, "report");
+};
+
+/* ---------- Zapis pliku: kopia, eksport ---------- */
+let saveKind = "";
+function saveDone(ok){
+  const b = saveKind==="backup";
+  const msg = ok ? (b ? "kopia zapisana" : "plik zapisany") : (b ? "kopia nie zapisana" : "plik nie zapisany");
+  $("saved").className = ok ? "" : "warn"; $("saved").textContent = msg;
+  $("histSaved").hidden = false; $("histSaved").textContent = (ok ? "✔ " : "✖ ")+msg;
+  if (ok && b) markBackup();
+}
+function saveFile(name, mime, text, kind){
+  saveKind = kind || "";
+  if (window.Android && Android.saveText){ Android.saveText(name, mime, text); return; }   // wynik: onNativeSaved
+  const blob = new Blob([text], {type:mime});
+  // telefon (iPhone): systemowe „Udostępnij” → Zapisz w Plikach, Mail, AirDrop; komputer: zwykłe pobieranie
+  let file = null; try{ file = new File([blob], name, {type:mime}); }catch(e){}
+  if (matchMedia("(pointer:coarse)").matches && file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:name}).then(()=>saveDone(true), err=>{ if (!err || err.name!=="AbortError") saveDone(false); });
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  saveDone(true);
+}
+
+/* ---------- Kopia zapasowa ---------- */
+function collectDump(){ const dump = {}; dayKeys().forEach(k=>{ dump[k] = lsGet(k); }); return dump; }
+$("backupBtn").onclick = ()=>{
+  flushSave();
+  saveFile("dziennik-emocji-"+todayISO()+".json", "application/json", JSON.stringify(collectDump(),null,1), "backup");
+};
+function markBackup(){ try{ localStorage.setItem("app:lastBackup", String(Date.now())); }catch(e){} renderPanel(); }
+function importDump(text){
+  try{
+    const dump = JSON.parse(text); let n = 0;
+    for (const k of Object.keys(dump))
+      if (/^emo:\d{4}-\d\d-\d\d$/.test(k) && dump[k] && typeof dump[k]==="object"){ lsSet(k, normalize(dump[k])); n++; }
+    load(current); renderPanel();
+    $("saved").className = ""; $("saved").textContent = "kopia wczytana ("+n+" dni)";
+  }catch(err){
+    $("saved").className = "warn"; $("saved").textContent = "plik nie do odczytu";
+  }
+}
+$("restoreBtn").onclick = ()=>{
+  if (window.Android && Android.pickText) Android.pickText(); else $("fileIn").click();
+};
+$("fileIn").onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  importDump(await f.text());
+  e.target.value = "";
+};
+/* wywołania z Javy */
+window.onNativeText = text => importDump(text);
+window.onNativeSaved = ok => saveDone(ok);
+
+/* ---------- Panel sterowania: aktualizacje (tylko w aplikacji Android) i dane ---------- */
+let lastUpd = "";        // ostatni stan zgłoszony przez Javę (perm/err/ok/busy/install)
+function updStatus(){
+  if (!(window.Android && Android.updateStatus)) return null;
+  try{ const s = JSON.parse(Android.updateStatus()); return s && s.code ? s : null; }catch(e){ return null; }
+}
+function fmtWhen(ms){
+  if (!ms) return "";
+  const d = new Date(Number(ms)), y = new Date(); y.setDate(y.getDate()-1);
+  if (iso(d)===todayISO()) return "dziś "+hhmm(d);
+  if (iso(d)===iso(y)) return "wczoraj "+hhmm(d);
+  return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear()+", "+hhmm(d);
+}
+function silentOk(s){ return s.silentApi && s.silentRefused < (s.readyCode || s.srvCode || s.code+1); }
+/* stan główny: [klasa, ikona, tytuł, opis] - ikona i tekst niosą znaczenie, kolor tylko pomaga */
+function updState(s){
+  const newer = s.srvCode > s.code, v = s.readyName || s.srvName;
+  if (s.busy) return ["wait","⏳","Sprawdzam aktualizację…","Chwilę to potrwa."];
+  if (s.readyCode) return silentOk(s)
+    ? ["wait","⬇️","Pobrana wersja "+v,"Zainstaluje się sama, gdy wyjdziesz z aplikacji. Możesz też zainstalować teraz."]
+    : ["warn","⬇️","Pobrana wersja "+v,"Naciśnij „Zainstaluj teraz” i potwierdź „Aktualizuj”."];
+  if (newer && s.blocked) return ["err","⛔","Jest wersja "+v+", ale telefon blokuje instalację","Ustawienia administratora lub rodzicielskie nie pozwalają instalować aplikacji."];
+  if (newer && !s.canInstall) return ["warn","⚠️","Jest wersja "+v+" — potrzebne uprawnienie","Zezwól aplikacji na instalowanie aktualizacji (jednorazowo) i wróć tutaj."];
+  if (s.lastErr) return ["err","⚠️","Nie udało się sprawdzić","Ostatnia próba "+fmtWhen(s.lastCheck)+": "+s.lastErr+". Spróbuje znowu przy następnym otwarciu."];
+  if (newer) return ["warn","⬇️","Jest wersja "+v,"Naciśnij „Sprawdź teraz”, żeby ją pobrać."];
+  if (!s.lastCheck) return ["wait","❔","Jeszcze nie sprawdzano","Aplikacja sprawdza przy otwarciu, gdy jest internet."];
+  return ["ok","✅","Masz najnowszą wersję",s.name+" · sprawdzono "+fmtWhen(s.lastCheck)];
+}
+function lastBackup(){ try{ return Number(localStorage.getItem("app:lastBackup"))||0; }catch(e){ return 0; } }
+/* dane są tylko w telefonie: od 3 zapisanych dni przypominaj o kopii co 14 dni */
+function backupDue(){ const lb = lastBackup(); return dayKeys().length >= 3 && (!lb || Date.now()-lb > 14*864e5); }
+/* wersja webowa (iPhone, przeglądarka) */
+const web = { ok:false, reg:null, pending:false, persisted:null, lastCheck:0 };
+function standalone(){ return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone===true; }
+function isIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
+function installHint(){ return web.ok && !standalone() && matchMedia("(pointer:coarse)").matches; }
+function needsAttention(s){
+  if (backupDue()) return true;
+  if (!s) return !window.Android && installHint();
+  if (lastUpd==="perm") return true;
+  return (s.srvCode > s.code && (!s.canInstall || s.blocked)) || (s.readyCode > 0 && !silentOk(s));
+}
+function kv(rows){ return rows.filter(r=>r).map(([k,v])=>"<dt>"+esc(k)+"</dt><dd>"+esc(v)+"</dd>").join(""); }
+function renderPanel(){
+  const s = updStatus();
+  $("gearDot").hidden = !needsAttention(s);
+  $("tabPanel").setAttribute("aria-label", "Panel sterowania"+(needsAttention(s) ? " – wymaga uwagi" : ""));
+  /* dane: liczone zawsze, także w przeglądarce */
+  const keys = dayKeys(); let evs = 0, bytes = 0;
+  keys.forEach(k=>{ const d = lsGet(k); if (d && Array.isArray(d.events)) evs += d.events.length;
+    try{ bytes += (localStorage.getItem(k)||"").length*2; }catch(e){} });
+  const lb = lastBackup();
+  $("bkWarn").hidden = !backupDue();
+  $("bkWarnTxt").textContent = "Dane są tylko w tym telefonie. "+(lb ? "Ostatnia kopia: "+fmtWhen(lb)+"." : "Nie było jeszcze kopii.")+" Naciśnij „Pobierz kopię” i zapisz plik poza telefonem.";
+  $("dataKv").innerHTML = kv([
+    ["Zapisane dni", keys.length ? keys.length+" (od "+longDate(keys[0].slice(4)).split(", ")[1]+")" : "brak"],
+    ["Wpisy z sytuacjami", String(evs)],
+    ["Zajętość", bytes < 1024*100 ? (bytes ? Math.max(1,Math.round(bytes/1024)) : 0)+" kB" : (bytes/1048576).toFixed(1)+" MB"],
+    ["Ostatnia kopia", lb ? fmtWhen(lb) : "jeszcze nie robiona"]
+  ]);
+  if (tab!=="panel") return;
+  const box = $("updState");
+  if (!s){ renderWebPanel(box); return; }
+  const [cls, ico, title, sub] = updState(s);
+  box.className = "ustate "+cls; box.querySelector(".ico").textContent = ico;
+  box.querySelector("b").textContent = title; box.querySelector("small").textContent = sub;
+  $("updKv").innerHTML = kv([
+    ["Zainstalowana", s.name+" (nr "+s.code+")"],
+    ["Na serwerze", s.srvCode ? s.srvName+" (nr "+s.srvCode+")" : "nie wiadomo"],
+    ["Sprawdzono", s.lastCheck ? fmtWhen(s.lastCheck)+(s.lastErr ? " – błąd" : "") : "jeszcze nie"],
+    s.updatedAt ? ["Zaktualizowano", fmtWhen(s.updatedAt)+(s.updatedFrom ? " (z "+s.updatedFrom+")" : "")] : null,
+    ["Tryb", s.silentApi ? "samoczynnie w tle, bez pytania (Android "+s.release+")" : "z potwierdzeniem „Aktualizuj” (Android "+s.release+" nie pozwala na ciche aktualizacje)"],
+    ["Uprawnienie", s.blocked ? "✖ zablokowane przez administratora" : s.canInstall ? "✔ jest" : "✖ brak – potrzebne do aktualizacji"],
+    ["Kiedy sprawdza", "przy każdym otwarciu aplikacji, nie częściej niż co 5 min"]
+  ]);
+  $("updActs").hidden = false;
+  $("updBtn").disabled = s.busy;
+  $("updInst").hidden = !s.readyCode;
+  $("updPerm").hidden = !(s.srvCode > s.code && !s.canInstall && !s.blocked) && lastUpd!=="perm";
+}
+function renderWebPanel(box){
+  const set = (cls, ico, title, sub)=>{ box.className = "ustate "+cls; box.querySelector(".ico").textContent = ico;
+    box.querySelector("b").textContent = title; box.querySelector("small").textContent = sub; };
+  if (!web.ok) set("", "ℹ️", "Otwarta jako plik lub strona testowa", "Działa i zapisuje w tej przeglądarce, ale bez instalowania i aktualizacji.");
+  else if (web.pending) set("wait", "⬇️", "Nowa wersja pobrana", "Włączy się, gdy wyjdziesz z aplikacji. Możesz też uruchomić ją teraz.");
+  else if (installHint()) set("warn", "📲", "Dodaj dziennik do ekranu początkowego", isIOS()
+      ? "W Safari: przycisk Udostępnij (kwadrat ze strzałką) → „Do ekranu początkowego”. Potem otwieraj dziennik z ikony i tam wpisuj."
+      : "W przeglądarce: menu ⋮ → „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”. Potem otwieraj dziennik z ikony.");
+  else set("ok", "✅", "Działa bez internetu", "Nowe wersje pobiera sama, gdy jest internet.");
+  const m = document.querySelector('meta[name="build"]'), b = m && m.content!=="dev" ? m.content.split("|") : null;
+  $("updKv").innerHTML = kv([
+    ["Wersja", b ? fmtWhen(new Date(b[0].replace(" ","T")).getTime())+" ("+(b[1]||"").slice(0,6)+")" : "robocza"],
+    ["Zapis", "tylko w tej przeglądarce na tym urządzeniu"],
+    web.persisted==null ? null : ["Trwały zapis", web.persisted ? "✔ tak" : "✖ nie – przy braku miejsca przeglądarka może usunąć dane"],
+    web.ok ? ["Na ekranie", standalone() ? "✔ otwarta z ikony" : "✖ otwarta w przeglądarce"] : null,
+    web.ok ? ["Kiedy sprawdza", "przy otwarciu i powrocie do aplikacji, gdy jest internet"] : null
+  ]);
+  $("updActs").hidden = !web.ok; $("updBtn").disabled = false; $("updPerm").hidden = true;
+  $("updInst").hidden = !web.pending; $("updInst").textContent = "Uruchom ponownie";
+}
+if (!window.Android && "serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+  web.ok = true;
+  let hadCtrl = !!navigator.serviceWorker.controller;
+  web.lastCheck = Date.now();          // świeżo otwarta = pobrana z serwera (sw.js: najpierw sieć)
+  navigator.serviceWorker.register("sw.js").then(reg=>{ web.reg = reg; renderPanel(); }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if (!hadCtrl){ hadCtrl = true; return; }          // pierwsze uruchomienie, nie aktualizacja
+    web.pending = true; renderPanel();
+  });
+  /* nowa wersja na serwerze? build.txt (mały plik) kontra własny <meta name="build"> */
+  const checkWeb = ()=>{
+    web.lastCheck = Date.now();
+    const mine = (document.querySelector('meta[name="build"]')||{}).content;
+    return fetch("build.txt?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok ? r.text() : "").then(t=>{
+      t = t.trim(); if (t && mine && mine!=="dev" && t!==mine) web.pending = true;
+      if (web.reg) web.reg.update().catch(()=>{});
+      renderPanel(); return web.pending;
+    });
+  };
+  document.addEventListener("visibilitychange", ()=>{
+    if (document.hidden){ if (web.pending){ flushSave(); location.reload(); } }   // jak w Androidzie: nowa wersja po zejściu do tła
+    else if (Date.now()-web.lastCheck > 5*60*1000) checkWeb().catch(()=>{});
+  });
+  $("updBtn").onclick = ()=>{
+    const m = $("updMsg"); m.hidden = false; m.style.color = ""; m.textContent = "Sprawdzam…";
+    checkWeb().then(p=>{ m.textContent = p ? "Jest nowa wersja – naciśnij „Uruchom ponownie”." : "Masz najnowszą wersję."; },
+      ()=>{ m.style.color = "#9A3412"; m.textContent = "Nie udało się sprawdzić (brak internetu?)."; });
+  };
+  $("updInst").onclick = ()=>{ flushSave(); location.reload(); };
+  if (navigator.storage && navigator.storage.persist)
+    navigator.storage.persist().then(p=>{ web.persisted = p; renderPanel(); }).catch(()=>{});
+}
+if (window.Android && Android.checkUpdate){
+  $("updBtn").onclick = ()=>{ $("updMsg").hidden = true; Android.checkUpdate(true); };
+  $("updInst").onclick = ()=> Android.checkUpdate(true);      // pobrana wersja: ręcznie = instaluj od razu
+  $("updPerm").onclick = ()=> Android.openInstallPermission();
+}
+window.onAppUpdate = (state, msg)=>{
+  lastUpd = state==="perm" ? "perm" : (state==="ok" || state==="install") ? "" : lastUpd;
+  const m = $("updMsg"); m.hidden = false; m.textContent = msg;
+  m.style.color = state==="err" ? "#9A3412" : "";
+  renderPanel();
+};
+window.onUpdateStatus = ()=>{ const s = updStatus(); if (s && s.canInstall) { if (lastUpd==="perm") lastUpd = ""; } renderPanel(); };
+
+$("ref").innerHTML = EMOTIONS.map(infoCard).join("");
+
+load(todayISO());
+renderPanel();
+</script>
+</body>
+</html>
