@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2026-12-30 18:03|f09275bfffbc">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CiQHkR6pLzhNf8hs96Fqn2A7o5GBzcboELiX+Tj7FZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2026-12-30 18:55|aa1995e1a536">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eADV1OzK+eS2GqG2oPJ9QQSe3sPwlor2Wtm2xRsFL/k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -84,8 +84,9 @@
 
   /* Skala 0-4 jako przełącznik segmentowy; zaznaczona wartość w kolorze nasilenia (jasny -> ciemny niebieski) */
   .chips{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
-  .chips label{flex:1;text-align:center;border-radius:8px;color:var(--ink);font-size:.92rem;font-weight:600;padding:7px 0;
+  .chips label{flex:1;text-align:center;border-radius:8px;color:var(--ink);font-size:.92rem;font-weight:650;padding:6px 0 5px;min-height:42px;line-height:1.15;
     cursor:pointer;user-select:none;-webkit-user-select:none}
+  .chips label small{display:block;font-size:.62rem;font-weight:500;opacity:.85}
   .chips input{position:absolute;opacity:0;width:0;height:0}
   .chips input:focus-visible + label{outline:2px solid var(--focus);outline-offset:1px}
   .chips input:checked + label{box-shadow:0 1px 3px rgba(0,0,0,.16)}
@@ -105,13 +106,91 @@
   textarea.cmt{display:block;width:100%;min-height:64px;margin:0 0 9px;padding:9px 11px;border-radius:10px;border:0;
     font:inherit;font-size:.9rem;color:var(--ink);background:var(--field);resize:vertical}
 
-  /* Strona główna: ciało -> emocje -> sytuacja. Telefon: jedna kolumna, laptop: dwie. */
+  /* Ekran „Dziś”: jeden główny przycisk, lista wpisów, emocje dnia, poradnik */
   .onWide{display:none}
-  .bcard{margin-top:12px;padding:14px 14px 12px}
-  .bcard h2.sec{margin:0;font-size:1.2rem}
-  .capn{font-size:.82rem;color:var(--muted);margin:3px 0 10px}
-  .actbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:7px 8px 7px 11px;
-    border-radius:10px;background:#E8F5EC;color:#1E6B34;font-size:.8rem;font-weight:600}
+  .home{padding-top:14px}
+  .introc{background:var(--surface);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+  .introc ol{margin:6px 0 8px;padding-left:20px;font-size:.88rem}
+  .introc li{margin-bottom:3px}
+  .cta{background:linear-gradient(140deg,#0066CC 0%,#004A9E 100%);color:#FFFFFF;border-radius:18px;padding:18px}
+  .cta-t{margin:0 0 12px;font-size:1.4rem;font-weight:750;letter-spacing:-.025em}
+  .steps3{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:.8rem;font-weight:600}
+  .steps3 li{flex:1;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 9px}
+  .steps3 b{display:block;font-size:1.05rem}
+  .cta .btn{display:block;width:100%;background:#FFFFFF;color:#0050A8;font-size:1.02rem;padding:15px}
+  .resume{display:block;width:100%;margin-top:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#FFFFFF;border-radius:12px;
+    font:inherit;font-size:.92rem;font-weight:600;padding:12px;cursor:pointer}
+  .group{background:var(--surface);border-radius:14px;overflow:hidden}
+  .group > * + *{border-top:1px solid var(--sep)}
+  .lrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;border:0;background:none;
+    font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  button.lrow:active{background:var(--fill)}
+  .lrow .lt{flex:1;min-width:0}
+  .lrow .lt b{display:block;font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+  .lrow .lt small{display:block;font-size:.8rem;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+  .lrow .tm{flex:0 0 42px;font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .lrow .ic{flex:0 0 32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:1.1rem;background:var(--ct,var(--fill))}
+  .lrow .lk{flex:0 0 auto;color:var(--accent-t);font-size:.9rem;font-weight:600}
+  .lrow.danger{justify-content:center;color:var(--danger);font-weight:600}
+  .chev{flex:0 0 auto;width:8px;height:8px;border-right:2px solid #C7C7CC;border-top:2px solid #C7C7CC;transform:rotate(45deg);margin:0 4px 0 2px}
+  .ibar{flex:0 0 auto;display:flex;gap:3px}
+  .ibar i{width:12px;height:8px;border-radius:3px;background:var(--fill)}
+  .ibar i.on{background:var(--accent)}
+  .ival{flex:0 0 auto;min-width:72px;text-align:right;font-size:.8rem;color:var(--muted)}
+  .empty{background:var(--surface);border-radius:14px;padding:16px;margin:0;text-align:center;color:var(--muted);font-size:.88rem}
+  .btn.wide{display:block;width:100%;margin-top:8px}
+  .tmin{font:inherit;font-size:.95rem;border:0;border-radius:8px;padding:6px 9px;background:var(--field);color:var(--ink)}
+  .todo{flex:0 0 auto;background:var(--warm-bg);color:var(--warm-ink);border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:650}
+  /* Arkusze jak w iOS: wpis krok po kroku, oceny dnia, poradnik */
+  body.modal{overflow:hidden}
+  .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,0);transition:background .25s}
+  .sheet.on{background:rgba(0,0,0,.3)}
+  .sh-in{position:absolute;left:0;right:0;bottom:0;top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;
+    background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(103%);
+    transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  .sheet.on .sh-in{transform:none}
+  .sh-bar{flex:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 16px 8px}
+  .sh-t{font-weight:650;font-size:1rem;text-align:center;outline:none}
+  .sh-x{justify-self:start;border:0;background:none;color:var(--accent-t);font:inherit;font-size:1rem;padding:6px 0;cursor:pointer}
+  .sh-x.r{justify-self:end;font-weight:650}
+  .sh-time{justify-self:end;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sh-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px 28px}
+  .sh-foot{flex:0 0 auto;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--tabbar);
+    border-top:1px solid var(--sep);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+  .sh-foot .btn{flex:1;min-height:50px}
+  .sh-foot .btn.main{flex:2}
+  .stepper{flex:0 0 auto;display:flex;gap:6px;margin:0;padding:0 16px 10px;list-style:none}
+  .stepper li{flex:1}
+  .stepper button{width:100%;display:flex;flex-direction:column;gap:5px;border:0;background:none;padding:0;font:inherit;
+    font-size:.74rem;font-weight:600;color:var(--muted);text-align:left;cursor:pointer}
+  .stepper button::before{content:"";height:4px;border-radius:2px;background:var(--fill)}
+  .stepper button.done::before,.stepper button[aria-current="step"]::before{background:var(--accent)}
+  .stepper button[aria-current="step"]{color:var(--ink)}
+  .fstep{display:none}
+  #flow[data-step="1"] .fstep[data-s="1"],#flow[data-step="2"] .fstep[data-s="2"],
+  #flow[data-step="3"] .fstep[data-s="3"],#flow[data-step="4"] .fstep[data-s="4"]{display:block}
+  .fs-t{font-size:1.55rem;font-weight:750;letter-spacing:-.025em;color:var(--ink);text-transform:none;margin:6px 0 4px}
+  .fs-s{font-size:.88rem;color:var(--muted);margin:0 0 14px}
+  .card{background:var(--surface);border-radius:14px;padding:14px}
+  .fl{display:block;margin:16px 0 0;font-weight:650;font-size:.95rem}
+  .fl small{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin:1px 0 6px}
+  .fl textarea,.field{display:block;width:100%;border:0;border-radius:12px;background:var(--surface);padding:12px 13px;
+    font:inherit;font-size:.95rem;font-weight:400;color:var(--ink)}
+  .fl textarea{min-height:80px;resize:vertical}
+  .field{margin-top:10px}
+  .fdone{text-align:center;padding:20px 0 0}
+  .done-ic{width:76px;height:76px;margin:10px auto 14px;border-radius:50%;background:#248A3D;color:#FFFFFF;display:grid;place-items:center;font-size:2.3rem;font-weight:700}
+  .fdone h3{font-size:1.4rem;font-weight:750;letter-spacing:-.02em;margin:0 0 6px}
+  .fdone > p{margin:0 auto;max-width:440px;color:var(--muted);font-size:.9rem}
+  .tipc{background:var(--surface);border-radius:14px;padding:14px 16px;text-align:left;margin:20px auto 0;max-width:520px}
+  .tipc .k{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .tiph{display:flex;align-items:center;gap:10px;font-size:1.02rem;margin-bottom:6px}
+  .tipc p{margin:0 0 8px;font-size:.92rem;color:var(--ink);max-width:none}
+  .tipc .src{color:var(--muted);font-size:.8rem;margin:0}
+  .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,12px);opacity:0;
+    background:rgba(28,28,30,.92);color:#FFFFFF;font-size:.88rem;font-weight:600;padding:10px 16px;border-radius:999px;
+    max-width:calc(100% - 32px);text-align:center;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
   .bodymap{display:flex;gap:12px;align-items:flex-start}
   .bside{flex:0 0 42%;max-width:200px;display:flex;flex-direction:column;gap:8px}
   .bside svg{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -147,67 +226,42 @@
   .learn p:last-child{margin:0}
   .jumpl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
   .bnote{margin:12px 0 0;padding:0}
-  /* Emocje */
-  .scale1{font-size:.8rem;color:var(--muted);margin:-4px 0 10px 2px}
-  .scale1 b{display:inline-block;min-width:18px;text-align:center;border-radius:5px;background:var(--fill);color:var(--ink);font-weight:650}
-  .sub{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:16px 0 7px 16px}
-  .emohint{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:.86rem;color:var(--muted);margin:0}
-  .ecard{background:var(--surface);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-  .ehead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px}
-  .eic{flex:0 0 30px;height:30px;border-radius:8px;background:var(--ct);display:grid;place-items:center;font-size:1.05rem;line-height:1}
-  .ename{font:inherit;font-weight:620;font-size:1rem;color:var(--ink);background:none;border:0;padding:3px 0;text-align:left;cursor:pointer}
-  .ename::after{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid #AEAEB2;border-bottom:2px solid #AEAEB2;
-    transform:rotate(-45deg);margin:0 0 2px 8px}
-  .ename[aria-expanded="true"]::after{transform:rotate(45deg);margin-bottom:4px}
+  /* Emocje: karta = nazwa (dotknięcie rozwija opis), opis, skala 0-4 */
+  .sub{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:18px 0 7px 16px}
+  .emohint{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:.88rem;color:var(--muted);margin:0}
+  .ecard{background:var(--surface);border-radius:14px;padding:6px 12px 10px;margin-bottom:8px}
+  .group .ecard{border-radius:0;margin:0}
+  .ehead{display:flex;align-items:center;gap:8px}
+  .ename{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:46px;font:inherit;color:var(--ink);
+    background:none;border:0;padding:0;text-align:left;cursor:pointer}
+  .ename::after{content:"";flex:0 0 auto;width:7px;height:7px;border-right:2px solid #AEAEB2;border-bottom:2px solid #AEAEB2;
+    transform:rotate(-45deg);margin:0 4px 2px 0}
+  .ename[aria-expanded="true"]::after{transform:rotate(45deg);margin-bottom:5px}
+  .eic{flex:0 0 32px;height:32px;border-radius:9px;background:var(--ct);display:grid;place-items:center;font-size:1.1rem;line-height:1}
+  .en{font-weight:620;font-size:1rem}
+  .eval{margin-left:auto;font-size:.8rem;font-weight:600;color:var(--accent-t)}
   .ebadge{font-size:.72rem;font-weight:650;color:var(--warm-ink);background:var(--warm-bg);border-radius:999px;padding:2px 8px}
-  .ebadge.soft{color:#0B4A99;background:var(--tint)}
-  .edesc{font-size:.88rem;margin:0 0 10px;padding:10px 12px;background:var(--field);border-radius:10px}
-  .edesc p{margin:0 0 8px}
+  .edesc{font-size:.9rem;margin:4px 0 10px;padding:12px 13px;background:var(--field);border-radius:12px}
+  .edesc p{margin:0 0 9px}
   .edesc b{display:block;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:1px}
-  .edesc .src{color:var(--muted);font-size:.74rem;margin:0}
-  .recog{margin:0 0 8px;font-size:.84rem}
-  .recog summary{cursor:pointer;font-weight:600;color:var(--accent-t)}
+  .edesc .src{color:var(--muted);font-size:.76rem;margin:0}
+  .recog{margin:0 0 9px;font-size:.86rem}
+  .recog summary{cursor:pointer;font-weight:600;color:var(--accent-t);min-height:32px;padding-top:6px}
   .recog p{margin:4px 0 0}
   .recog em{font-style:normal;font-weight:650}
-  /* Rozpisanie sytuacji */
-  .ev{background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-  .evhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .evhead b{font-size:1rem;font-weight:650}
-  .evhead input{font:inherit;font-size:.9rem;border:0;border-radius:8px;padding:5px 8px;color:var(--ink);background:var(--field)}
-  .step{margin:18px 0 0}
-  .step h3{font-size:.95rem;font-weight:650;margin:0 0 3px;display:flex;align-items:center;gap:8px}
-  .step h3 i{font-style:normal;flex:0 0 22px;height:22px;line-height:22px;border-radius:50%;background:var(--accent);color:#FFFFFF;
-    text-align:center;font-size:.74rem;font-weight:700}
-  .step > p{font-size:.8rem;color:var(--muted);margin:0 0 7px}
-  .step textarea,.step input[type=text]{display:block;width:100%;border:0;border-radius:10px;font:inherit;font-size:.92rem;
-    padding:10px 12px;background:var(--field);color:var(--ink)}
-  .step textarea{min-height:60px;resize:vertical}
-  .emos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-  .emo{border:0;background:var(--fill);color:var(--ink);border-radius:999px;font:inherit;font-size:.84rem;padding:7px 12px;cursor:pointer}
-  .emo[aria-pressed="true"]{background:var(--accent);color:#FFFFFF;font-weight:600}
-  .emo[aria-pressed="true"]::before{content:"✓ "}
-  .emo.sug{outline:2px dashed var(--warm);outline-offset:-2px}
-  .bsum{font-size:.86rem;margin:0 0 8px}
-  .evbar{display:flex;gap:8px;margin-top:18px}
-  .todo{display:inline-block;background:var(--warm-bg);color:var(--warm-ink);border-radius:999px;padding:1px 8px;font-size:.7rem;font-weight:650;margin-left:6px;vertical-align:1px}
-  #evList{background:var(--surface);border-radius:14px;overflow:hidden}
-  #evList:empty{display:none}
-  #evList .ev{border-radius:0;margin:0;padding:11px 14px;border-top:1px solid var(--sep)}
-  #evList .ev:first-child{border-top:0}
-  .evsum{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:0;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
-  .evsum .t{color:var(--muted);font-size:.8rem;min-width:40px;font-variant-numeric:tabular-nums}
-  .evsum .s{flex:1;min-width:0;font-size:.9rem;overflow-wrap:anywhere}
-  .evsum .s small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .ecard .chips{margin-top:4px}
+  .ecard.compact:not(.open) .chips{display:none}
+  .ecard textarea.cmt{margin:4px 0 6px}
   @media (min-width:480px){
     .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     .name{margin:0;flex:1;min-width:0}
     .row .chips{flex:0 0 250px}
     .row textarea.cmt{flex:1 0 100%;margin:8px 0 0}
-    .ecard:not(.open){display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
-    .ecard:not(.open) .ehead{flex:1;min-width:0;margin:0}
-    .ecard:not(.open) .chips{flex:0 0 250px}
-    .ecard:not(.open) textarea.cmt{flex:1 0 100%;margin:8px 0 0}
-    .ecard.open .chips{max-width:400px}
+    .ecard:not(.open):not(.compact){display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding-bottom:6px}
+    .ecard:not(.open):not(.compact) .ehead{flex:1;min-width:0}
+    .ecard:not(.open):not(.compact) .chips{flex:0 0 270px;margin:0}
+    .ecard:not(.open):not(.compact) textarea.cmt{flex:1 0 100%}
+    .ecard.open .chips{max-width:440px}
   }
 
   /* Infografiki emocji: stały układ */
@@ -306,7 +360,7 @@
   table.mt th,table.mt td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
   table.mt th{color:var(--muted);font-weight:600}
 
-  /* Laptop: sylwetka przyklejona po lewej, emocje i sytuacja po prawej; pasek zakładek pływa u góry */
+  /* Laptop: pasek zakładek pływa u góry, arkusze jako okna na środku, w kroku 1 ciało i emocje obok siebie */
   @media (min-width:1000px){
     .tabbar{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;transform:translateX(-50%);
       padding:4px;gap:2px;border:1px solid var(--sep);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
@@ -318,15 +372,22 @@
     .datebar,.status{max-width:600px;margin-left:auto;margin-right:auto}
     .wrap{padding-bottom:48px}
     #hist .wrap{padding-top:72px}
-    body.wide .wrap{max-width:1180px}
-    .dz{display:grid;grid-template-columns:minmax(400px,460px) minmax(0,1fr);gap:24px;align-items:start}
-    .dz-l{position:sticky;top:calc(var(--hh,150px) + 4px);max-height:calc(100vh - var(--hh,150px) - 12px);overflow-y:auto}
-    .dz-r > h2.sec:first-child{margin-top:12px}
     .onWide{display:inline} .onNarrow{display:none}
-    .jump{display:none}
-    body.wide #ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
-    body.wide #ref .ig{margin:0}
+    .sh-in{left:50%;right:auto;top:36px;bottom:36px;width:min(1060px,calc(100% - 64px));border-radius:18px;
+      transform:translate(-50%,28px);opacity:0;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+    .sheet.on .sh-in{transform:translate(-50%,0);opacity:1}
+    #daySheet .sh-in,#guide .sh-in{width:min(780px,calc(100% - 64px))}
+    #flow[data-step="1"] .sh-body{display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);gap:24px;align-items:start}
+    #flow[data-step="1"] .fstep[data-s="1"]{position:sticky;top:0}
+    #flow[data-step="1"] .fstep[data-s="2"]{display:block}
+    #flow[data-step="3"] .fstep[data-s="3"],#flow[data-step="4"] .fstep[data-s="4"]{max-width:720px;margin:0 auto}
+    .stepper .s2{display:none}
+    #guide #ref{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+    #guide #ref .ig{margin:0}
+    .toast{bottom:28px}
   }
+
+  @media (prefers-reduced-motion:reduce){ .sheet,.sh-in,.toast{transition:none !important} }
 
   /* iPhone powiększa ekran przy wpisywaniu w pole z czcionką < 16 px */
   @supports (-webkit-touch-callout:none){ input,textarea,select{font-size:16px !important} }
@@ -364,7 +425,7 @@
   @page{margin:14mm}
 </style>
 </head>
-<body class="wide">
+<body>
 <div class="wrap" id="main">
 
   <header>
@@ -385,63 +446,44 @@
   </header>
 
   <div id="pRate" role="tabpanel" aria-labelledby="tabRate">
-  <div class="dz">
-    <div class="dz-l">
-      <section class="panel bcard" id="bodyCard" aria-labelledby="bodyH">
-        <h2 class="sec" id="bodyH">Co czujesz teraz w ciele?</h2>
-        <p class="capn">Dotknij części ciała i zaznacz odczucia. Pasujące emocje pojawią się <span class="onNarrow">niżej</span><span class="onWide">obok</span>.</p>
-        <div class="actbar" id="actBar" hidden><span id="actStamp"></span><button class="mini" id="actNew" type="button">＋ Nowy wpis</button></div>
-        <div id="bodyBox"></div>
-        <p class="note bnote">To podpowiedź, nie diagnoza: te same objawy daje kawa, wysiłek, brak snu lub choroba. Silny ból w klatce, duszność lub omdlenie: dzwoń pod 112.</p>
-      </section>
+  <div class="home">
+    <section class="introc" id="intro" hidden>
+      <b>Jak to działa</b>
+      <ol>
+        <li><b>Ciało</b>: zaznacz, co czujesz w ciele.</li>
+        <li><b>Emocje</b>: aplikacja podpowie pasujące, a Ty ocenisz ich nasilenie.</li>
+        <li><b>Sytuacja</b>: co się stało, co pomyślałeś, co zrobiłeś.</li>
+      </ol>
+      <p class="note" style="margin:0 0 10px;padding:0">Wpisy zapisują się same i zostają tylko w tym urządzeniu.</p>
+      <button class="btn wide" id="introOk" type="button">Rozumiem</button>
+    </section>
+    <section class="cta" aria-labelledby="ctaT">
+      <p class="cta-t" id="ctaT">Jak się teraz czujesz?</p>
+      <ol class="steps3" aria-label="Kroki wpisu"><li><b>1</b>Ciało</li><li><b>2</b>Emocje</li><li><b>3</b>Sytuacja</li></ol>
+      <button class="btn" id="startBtn" type="button">Zacznij wpis</button>
+      <button class="resume" id="resumeBtn" type="button" hidden></button>
+    </section>
+
+    <h2>Wpisy</h2>
+    <div class="group" id="evList" hidden></div>
+    <p class="empty" id="evEmpty">Brak wpisów z tego dnia. Zacznij od tego, co czujesz w ciele.</p>
+
+    <h2>Emocje dnia</h2>
+    <div class="group" id="dayEmo" hidden></div>
+    <p class="empty" id="dayEmpty">Jeszcze nic nie oceniono. Nasilenie z wpisów pojawi się tu samo.</p>
+    <button class="btn wide" id="dayBtn" type="button">Oceń emocje dnia</button>
+
+    <h2>Poradnik</h2>
+    <div class="group">
+      <button class="lrow" type="button" data-guide="steps"><span class="ic" aria-hidden="true">🧭</span><span class="lt"><b>Jak rozpoznać, co czuję</b><small>5 kroków i emocje, które łatwo pomylić</small></span><span class="chev" aria-hidden="true"></span></button>
+      <button class="lrow" type="button" data-guide="ref"><span class="ic" aria-hidden="true">🗂️</span><span class="lt"><b>Ściągawka: 20 emocji</b><small>gdzie czuć w ciele i co pomaga</small></span><span class="chev" aria-hidden="true"></span></button>
+      <button class="lrow" type="button" data-guide="help"><span class="ic" aria-hidden="true">🆘</span><span class="lt"><b>Kiedy poprosić o pomoc</b><small>telefon zaufania 116 123, w zagrożeniu 112</small></span><span class="chev" aria-hidden="true"></span></button>
     </div>
-    <div class="dz-r">
-      <h2 class="sec" id="emoH">Emocje</h2>
-      <p class="scale1">Nasilenie: <b>0</b> wcale · <b>1</b> nieznacznie · <b>2</b> umiarkowanie · <b>3</b> znacznie · <b>4</b> skrajnie</p>
-      <div id="emoTop"></div>
-      <h3 class="sub" id="emoRestH">Wszystkie emocje</h3>
-      <div id="list"></div>
-      <h3 class="sub">Inne uczucia</h3>
-      <div id="customList"></div>
-      <button class="btn" id="addCustom" style="width:100%">＋ Dodaj własne uczucie</button>
 
-      <h2 class="sec">Rozpisz sytuację</h2>
-      <div class="ev" id="proc"></div>
-
-      <h2 id="evHead" hidden>Wpisy z tego dnia</h2>
-      <div id="evList"></div>
-
-      <div class="actions">
-        <button class="btn danger" id="clearBtn" style="flex-basis:100%">Wyczyść dzień</button>
-      </div>
-      <p class="note">Oceny i wpisy zapisują się same (z godziną) i zostają w telefonie po zamknięciu aplikacji. „Zapisz wpis” zamyka bieżącą sytuację i zaczyna następną. „Historia” zbiera wszystkie dni do wydruku, PDF albo eksportu. Kopia zapasowa i aktualizacje: zakładka „Panel”.</p>
-    </div>
+    <div class="group" style="margin-top:28px"><button class="lrow danger" id="clearBtn" type="button">Wyczyść dzień</button></div>
+    <p class="note">Wszystko zapisuje się samo, z godziną, i zostaje tylko w tym urządzeniu. „Historia”: wydruk, PDF, eksport. Kopia zapasowa i aktualizacje: „Panel”.</p>
   </div>
-  <h2>Jak rozpoznać, co czuję — 5 kroków</h2>
-  <div class="panel">
-    <ol class="steps">
-      <li><strong>Zatrzymaj się na pół minuty.</strong> Przerwij to, co robisz, i usiądź. Emocji nie da się nazwać w biegu.</li>
-      <li><strong>Przejdź ciało od góry do dołu.</strong> Szczęka, gardło, klatka, żołądek, barki, dłonie. Szukasz napięcia, ciepła, ucisku, ciężaru albo pustki — ciało reaguje wcześniej niż myśl.</li>
-      <li><strong>Sprawdź impuls do działania.</strong> Chce Ci się uciec, uderzyć, schować, zbliżyć, naprawić czy nic nie robić? Impuls najszybciej wskazuje emocję.</li>
-      <li><strong>Zapisz myśl w tle jednym zdaniem.</strong> „To niesprawiedliwe”, „coś się stanie”, „zawiodłem”. Kierunek w czasie zawęża wybór: przeszłość to zwykle smutek i żal, przyszłość — lęk, teraźniejszość — złość albo radość.</li>
-      <li><strong>Nazwij i oceń 0–4.</strong> Kilka emocji naraz to normalne, zaznacz każdą osobno. Jeśli nic nie pasuje, wpisz własne słowo w puste pole.</li>
-    </ol>
-    <ul class="pairs">
-      <li>Lęk ma konkretny obiekt, niepokój nie ma — rozlewa się bez adresu.</li>
-      <li>Wstyd mówi „jestem zły”, poczucie winy „zrobiłem źle”, zażenowanie dotyczy tylko sytuacji i mija.</li>
-      <li>Frustracja to złość na przeszkodę, jeszcze przed wybuchem.</li>
-      <li>Podniecenie i lęk dają w ciele niemal to samo — różni je myśl: „nie mogę się doczekać” kontra „boję się”.</li>
-      <li>Radość dotyczy tego, co się dzieje, satysfakcja — tego, co skończone i Twoje.</li>
-    </ul>
   </div>
-
-  <h2>Kiedy poprosić o pomoc</h2>
-  <div class="panel" style="font-size:.87rem">Rady w aplikacji to samopomoc i nie zastępują terapii. Porozmawiaj z psychologiem, psychoterapeutą lub psychiatrą, jeśli trudne emocje trzymają się na poziomie 3–4 ponad dwa tygodnie albo utrudniają sen, pracę lub relacje. <strong>Przy myślach o śmierci lub zrobieniu sobie krzywdy nie czekaj: zadzwoń pod 116 123 (telefon zaufania dla dorosłych), a w bezpośrednim zagrożeniu pod 112.</strong></div>
-
-  <h2>Ściągawka: infografiki wszystkich emocji</h2>
-  <div id="ref"></div>
-  </div>
-
 
   <div id="pMan" role="tabpanel" aria-labelledby="tabMan" hidden>
     <div class="hero" id="manHero"></div>
@@ -526,12 +568,107 @@
   </div>
 </div>
 
+<div class="sheet" id="flow" role="dialog" aria-modal="true" aria-labelledby="flowT" data-step="1" hidden>
+  <div class="sh-in">
+    <div class="sh-bar">
+      <button class="sh-x" id="flowClose" type="button">Zamknij</button>
+      <div class="sh-t" id="flowT">Nowy wpis</div>
+      <span class="sh-time" id="flowTime"></span>
+    </div>
+    <ol class="stepper" id="stepper" aria-label="Kroki wpisu">
+      <li class="s1"><button type="button" data-go="1"><span class="onNarrow">1 · Ciało</span><span class="onWide">1 · Ciało i emocje</span></button></li>
+      <li class="s2"><button type="button" data-go="2">2 · Emocje</button></li>
+      <li class="s3"><button type="button" data-go="3"><span class="onNarrow">3 · Sytuacja</span><span class="onWide">2 · Sytuacja</span></button></li>
+    </ol>
+    <div class="sh-body" id="flowBody">
+      <section class="fstep" data-s="1" aria-labelledby="bodyH">
+        <h2 class="fs-t" id="bodyH">Co czujesz w ciele?</h2>
+        <p class="fs-s">Dotknij części ciała i zaznacz odczucia. Jeśli nic nie czujesz, przejdź dalej.</p>
+        <div class="card" id="bodyBox"></div>
+        <p class="note">To podpowiedź, nie diagnoza: te same objawy daje kawa, wysiłek, brak snu lub choroba. Silny ból w klatce, duszność lub omdlenie: dzwoń pod 112.</p>
+      </section>
+      <section class="fstep" data-s="2" aria-labelledby="emoH">
+        <h2 class="fs-t" id="emoH">Jakie to emocje?</h2>
+        <p class="fs-s" id="emoS"></p>
+        <div id="emoTop"></div>
+        <h3 class="sub" id="emoRestH">Inne emocje</h3>
+        <div class="group" id="emoRest"></div>
+        <input type="text" class="field" id="emoX" placeholder="Inna emocja: wpisz własną nazwę" autocomplete="off">
+      </section>
+      <section class="fstep" data-s="3" aria-labelledby="sitH">
+        <h2 class="fs-t" id="sitH">Co się wydarzyło?</h2>
+        <p class="fs-s">Krótko, własnymi słowami. Każde pole można zostawić puste.</p>
+        <div class="group" id="flowSum"></div>
+        <label class="fl">Sytuacja<small>Co się stało? Gdzie, kiedy, z kim? Same fakty, jak z kamery.</small>
+          <textarea id="fSit" placeholder="np. Szef przy wszystkich powiedział, że raport jest spóźniony."></textarea></label>
+        <label class="fl">Myśli<small>Co przeszło Ci przez głowę? Dosłownie, w pierwszej osobie.</small>
+          <textarea id="fTh" placeholder="np. „Znowu wyszedłem na nieudacznika”."></textarea></label>
+        <label class="fl">Zachowanie<small>Co zrobiłeś? A co miałeś ochotę zrobić?</small>
+          <textarea id="fBeh" placeholder="np. Zamilkłem, a w domu trzasnąłem drzwiami."></textarea></label>
+        <button class="btn danger wide" id="flowDel" type="button" style="margin-top:22px" hidden>Usuń wpis</button>
+      </section>
+      <section class="fstep fdone" data-s="4" aria-labelledby="doneT">
+        <div class="done-ic" aria-hidden="true">✓</div>
+        <h3 id="doneT">Wpis zapisany</h3>
+        <p id="doneS"></p>
+        <div class="tipc" id="doneTip" hidden></div>
+      </section>
+    </div>
+    <div class="sh-foot">
+      <button class="btn" id="flowBack" type="button">Wstecz</button>
+      <button class="btn main" id="flowNext" type="button">Dalej</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="dayT" hidden>
+  <div class="sh-in">
+    <div class="sh-bar"><span></span><div class="sh-t" id="dayT">Emocje dnia</div><button class="sh-x r" id="dayClose" type="button">Gotowe</button></div>
+    <div class="sh-body">
+      <p class="fs-s" style="margin-top:8px">Jak silnie odczuwałeś każdą emocję w tym dniu: 0 wcale, 4 skrajnie. Nasilenie z wpisów wpisuje się tu samo (najwyższe z dnia); możesz je zmienić. Dotknij nazwy, żeby zobaczyć opis.</p>
+      <div id="list"></div>
+      <h3 class="sub">Inne uczucia</h3>
+      <div id="customList"></div>
+      <button class="btn wide" id="addCustom" type="button">＋ Dodaj własne uczucie</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideT" hidden>
+  <div class="sh-in">
+    <div class="sh-bar"><span></span><div class="sh-t" id="guideT">Poradnik</div><button class="sh-x r" id="guideClose" type="button">Gotowe</button></div>
+    <div class="sh-body">
+  <div class="panel" data-g="steps">
+    <ol class="steps">
+      <li><strong>Zatrzymaj się na pół minuty.</strong> Przerwij to, co robisz, i usiądź. Emocji nie da się nazwać w biegu.</li>
+      <li><strong>Przejdź ciało od góry do dołu.</strong> Szczęka, gardło, klatka, żołądek, barki, dłonie. Szukasz napięcia, ciepła, ucisku, ciężaru albo pustki — ciało reaguje wcześniej niż myśl.</li>
+      <li><strong>Sprawdź impuls do działania.</strong> Chce Ci się uciec, uderzyć, schować, zbliżyć, naprawić czy nic nie robić? Impuls najszybciej wskazuje emocję.</li>
+      <li><strong>Zapisz myśl w tle jednym zdaniem.</strong> „To niesprawiedliwe”, „coś się stanie”, „zawiodłem”. Kierunek w czasie zawęża wybór: przeszłość to zwykle smutek i żal, przyszłość — lęk, teraźniejszość — złość albo radość.</li>
+      <li><strong>Nazwij i oceń 0–4.</strong> Kilka emocji naraz to normalne, zaznacz każdą osobno. Jeśli nic nie pasuje, wpisz własne słowo w puste pole.</li>
+    </ol>
+    <ul class="pairs">
+      <li>Lęk ma konkretny obiekt, niepokój nie ma — rozlewa się bez adresu.</li>
+      <li>Wstyd mówi „jestem zły”, poczucie winy „zrobiłem źle”, zażenowanie dotyczy tylko sytuacji i mija.</li>
+      <li>Frustracja to złość na przeszkodę, jeszcze przed wybuchem.</li>
+      <li>Podniecenie i lęk dają w ciele niemal to samo — różni je myśl: „nie mogę się doczekać” kontra „boję się”.</li>
+      <li>Radość dotyczy tego, co się dzieje, satysfakcja — tego, co skończone i Twoje.</li>
+    </ul>
+  </div>
+
+  <div class="panel" data-g="help" style="font-size:.9rem">Rady w aplikacji to samopomoc i nie zastępują terapii. Porozmawiaj z psychologiem, psychoterapeutą lub psychiatrą, jeśli trudne emocje trzymają się na poziomie 3–4 ponad dwa tygodnie albo utrudniają sen, pracę lub relacje. <strong>Przy myślach o śmierci lub zrobieniu sobie krzywdy nie czekaj: zadzwoń pod 116 123 (telefon zaufania dla dorosłych), a w bezpośrednim zagrożeniu pod 112.</strong></div>
+
+      <div id="ref" data-g="ref"></div>
+    </div>
+  </div>
+</div>
+
 <nav class="tabbar" role="tablist" aria-label="Zakładki">
   <button role="tab" id="tabRate" aria-selected="true" aria-controls="pRate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.3 14.2c.9 1.3 2.2 2 3.7 2s2.8-.7 3.7-2"/><circle cx="9" cy="9.8" r=".5" fill="currentColor"/><circle cx="15" cy="9.8" r=".5" fill="currentColor"/></svg><span>Emocje</span></button>
   <button role="tab" id="tabMan" aria-selected="false" aria-controls="pMan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.8 5.5 13.4h5.6l-.9 7.8 7.8-10.6h-5.7z"/></svg><span>Man cave</span></button>
   <button role="tab" id="histBtn" aria-selected="false" aria-controls="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.8 12h5.4M9.8 16h5.4"/></svg><span>Historia</span></button>
   <button role="tab" id="tabPanel" aria-selected="false" aria-controls="pPanel" aria-label="Panel sterowania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Panel</span><i class="dot" id="gearDot" hidden></i></button>
 </nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 document.documentElement.classList.add(window.Android ? "isApp" : "isWeb");
@@ -757,7 +894,7 @@ const REPORT_CSS = `.rep{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#2
 let current, data = newDay(), saveTimer = null;
 const $ = id => document.getElementById(id);
 
-function newDay(){ return {ratings:{}, comments:{}, customs:[], events:[], man:{c:[], r:null, lab:null}}; }
+function newDay(){ return {ratings:{}, rauto:{}, comments:{}, customs:[], events:[], man:{c:[], r:null, lab:null}}; }
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayISO(){return iso(new Date())}
 function parseISO(s){const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
@@ -774,6 +911,11 @@ function dayKeys(){
   try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(/^emo:\d{4}-\d\d-\d\d$/.test(k)) out.push(k); } }catch(e){}
   return out.sort();
 }
+function emoVals(o){
+  const out = {};
+  if (o && typeof o==="object") Object.keys(o).forEach(k=>{ if (EMOTIONS.includes(k) && [1,2,3,4].includes(o[k])) out[k] = o[k]; });
+  return out;
+}
 function normalize(d){
   d = d && typeof d === "object" ? d : {};
   if (!d.ratings || typeof d.ratings !== "object") d.ratings = {};
@@ -782,9 +924,14 @@ function normalize(d){
   const strs = a => Array.isArray(a) ? a.filter(x=>typeof x==="string") : [];
   d.events = Array.isArray(d.events) ? d.events.filter(e=>e && typeof e==="object").map(e=>({
     id:String(e.id||Math.random().toString(36).slice(2)), t:String(e.t||""), sit:String(e.sit||""), th:String(e.th||""),
-    emo:strs(e.emo), emoX:String(e.emoX||""), body:strs(e.body), beh:String(e.beh||"")})) : [];
+    emo:strs(e.emo), emoV:emoVals(e.emoV), emoX:String(e.emoX||""), body:strs(e.body), beh:String(e.beh||"")})) : [];
+  /* od v1.11 wpis ma nasilenie emocji (emoV); każda emocja z nasileniem jest też na liście emo */
+  d.events.forEach(e=>Object.keys(e.emoV).forEach(n=>{ if (!e.emo.includes(n)) e.emo.push(n); }));
+  /* rauto: oceny dnia wpisane samoczynnie z wpisów (ręczna zmiana je zdejmuje) */
+  const ra = d.rauto && typeof d.rauto==="object" ? d.rauto : {};
+  d.rauto = {}; Object.keys(ra).forEach(k=>{ if (ra[k]===true && d.ratings[k]!=null) d.rauto[k] = true; });
   /* v1.3 zapisywała objawy z quizu na poziomie dnia: przenieś je do sytuacji z samym ciałem */
-  if (strs(d.symptoms).length) d.events.unshift({id:"quiz", t:"", sit:"", th:"", emo:[], emoX:"", body:strs(d.symptoms), beh:""});
+  if (strs(d.symptoms).length) d.events.unshift({id:"quiz", t:"", sit:"", th:"", emo:[], emoV:{}, emoX:"", body:strs(d.symptoms), beh:""});
   delete d.symptoms;
   /* Man cave (od v1.9): odhaczone nawyki, ocena 1-5, wynik badania krwi; starsze dni dostają pusty */
   const m = d.man && typeof d.man==="object" ? d.man : {}, L = m.lab && typeof m.lab==="object" ? m.lab : {};
@@ -801,12 +948,12 @@ function hasContent(d){
 }
 
 function ratedCount(){ return Object.keys(data.ratings).length; }
+function feltCount(){ return EMOTIONS.filter((n,i)=>data.ratings[i]>0).length; }
 function updateProgress(){
   const n = data.events.filter(evHas).length;
-  const todo = data.events.filter(e=>evHas(e) && !evDone(e)).length;
   $("progress").textContent = tab==="panel" ? ""
     : tab==="man" ? "Man cave: "+manDone(data.man)+" z "+MAN_DAILY.length+(data.man.r ? " · ocena "+data.man.r+"/5" : "")
-    : "oceny "+ratedCount()+"/"+EMOTIONS.length+" · wpisy "+n+(todo ? " ("+todo+" do rozpisania)" : "");
+    : "wpisy "+n+" · emocje dnia "+feltCount();
 }
 
 function render(){
@@ -815,9 +962,8 @@ function render(){
   $("dayDate").textContent = d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();
   const p = $("picker"); p.value = current; p.max = todayISO();
   $("next").disabled = current >= todayISO();
-  const cl = $("customList"); cl.innerHTML = "";
-  data.customs.forEach((c,i)=>cl.appendChild(customRow(c, i)));
-  renderMain();
+  renderHome();
+  if (isOpen("daySheet")) renderDaySheet();
   if (tab==="man") renderMan();
 }
 
@@ -839,7 +985,6 @@ function setTab(t){
   [["rate","pRate"],["man","pMan"],["panel","pPanel"]].forEach(([k,p])=>{ $(p).hidden = t!==k; });
   $("datebar").hidden = t==="panel";          // panel nie dotyczy jednego dnia
   $("navTitle").hidden = t!=="panel";
-  document.body.classList.toggle("wide", t==="rate");
   applyTheme(t==="man");
   if (t==="man") renderMan();
   if (t==="panel") renderPanel();
@@ -848,73 +993,217 @@ function setTab(t){
 $("tabRate").onclick = ()=>setTab("rate");
 $("tabMan").onclick = ()=>setTab("man");
 $("tabPanel").onclick = ()=>setTab("panel");
-window.addEventListener("resize", headerH);
+window.addEventListener("resize", ()=>{ headerH(); if (isOpen("flow")) goStep(flowStep); });
 
-/* ---------- Strona główna: ciało -> emocje -> rozpisanie sytuacji ----------
-   Jeden bieżący wpis (act): na górze sylwetka i odczucia, niżej (na laptopie obok) emocje pasujące do zaznaczonych
-   odczuć, od razu z opisem i oceną 0-4, potem sytuacja -> myśli -> emocje -> ciało -> zachowanie.
-   Wpis trafia do data.events przy pierwszej treści, z godziną; „Zapisz wpis” zaczyna następny. */
-let act = null, actFresh = true, actLast = 0, bodyMapEl = null, procChips = {}, procSug = null, procBody = null;
-const emoOpen = {};          // opisy emocji rozwinięte lub zwinięte ręcznie (nazwa -> true/false)
-function newEvent(){ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:"", sit:"", th:"", emo:[], emoX:"", body:[], beh:""}; }
-function resetAct(){ act = newEvent(); actFresh = true; actLast = Date.now(); }
+/* ---------- Arkusze (wpis, oceny dnia, poradnik) ----------
+   Otwarcie dopisuje krok w historii, więc „wstecz” w Androidzie i w przeglądarce zamyka arkusz zamiast aplikacji. */
+const sheetStack = [];
+function isOpen(id){ return $(id).classList.contains("on"); }
+function openSheet(id, opener){
+  const el = $(id);
+  if (isOpen(id)) return;
+  el.hidden = false; void el.offsetWidth; el.classList.add("on");
+  document.body.classList.add("modal");
+  sheetStack.push({id, opener: opener || document.activeElement});
+  try{ history.pushState({sheet:id}, ""); }catch(e){}
+  const t = el.querySelector(".sh-t"); if (t){ t.setAttribute("tabindex","-1"); try{ t.focus({preventScroll:true}); }catch(e){} }
+}
+function closeSheet(id){
+  const top = sheetStack[sheetStack.length-1];
+  if (top && top.id===id && history.state && history.state.sheet===id) history.back();      // popstate zamknie
+  else hideSheet(id);
+}
+function hideSheet(id){
+  const el = $(id); if (!isOpen(id)) return;
+  const k = sheetStack.findIndex(s=>s.id===id), s = k>=0 ? sheetStack.splice(k,1)[0] : null;
+  el.classList.remove("on");
+  setTimeout(()=>{ if (!el.classList.contains("on")) el.hidden = true; }, 320);
+  if (!sheetStack.length) document.body.classList.remove("modal");
+  if (id==="flow") flowClosed();
+  if (id==="daySheet") renderHome();
+  if (s && s.opener && document.contains(s.opener)){ try{ s.opener.focus({preventScroll:true}); }catch(e){} }
+}
+window.addEventListener("popstate", ()=>{ const top = sheetStack[sheetStack.length-1]; if (top) hideSheet(top.id); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && sheetStack.length) closeSheet(sheetStack[sheetStack.length-1].id); });
+let toastT = 0;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("on"), 2800); }
+
+/* ---------- Dziś: główny przycisk, wpisy, emocje dnia ---------- */
+const SHORT = ["wcale","lekko","średnio","mocno","skrajnie"];
 function evEmos(e){ return e.emo.concat(e.emoX.trim() ? [e.emoX.trim()] : []); }
 function evDone(e){ return !!(e.sit.trim() && evEmos(e).length); }      // rozpisany = jest sytuacja i emocja
+/* emocje wpisu z nasileniem, np. „Smutek 3, Złość 2” (stare wpisy bez nasilenia: sama nazwa) */
+function evEmoText(e, emoji){
+  return e.emo.map(n=>(emoji && INFO[n] ? INFO[n].e+" " : "")+n+(e.emoV && e.emoV[n] ? " "+e.emoV[n] : ""))
+    .concat(e.emoX.trim() ? [e.emoX.trim()] : []).join(", ");
+}
 function bodyText(ids){
   return REGIONS.map(R=>{ const l = R[2].filter(x=>ids.includes(x[0])).map(x=>x[1]); return l.length ? R[1]+": "+l.join(", ") : ""; })
     .filter(Boolean).join("; ");
 }
-function pruneEvents(){ data.events = data.events.filter(e=>evHas(e) || e===act); }
-function scrollToEl(el){
-  if (!el) return;
-  window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8, behavior:"smooth"});
+function lrow(html, fn, cls){
+  const b = document.createElement("button"); b.type = "button"; b.className = "lrow"+(cls ? " "+cls : ""); b.innerHTML = html;
+  if (fn) b.onclick = ()=>fn(b);
+  return b;
 }
+const CHEV = '<span class="chev" aria-hidden="true"></span>';
+function renderHome(){
+  $("ctaT").textContent = current===todayISO() ? "Jak się teraz czujesz?" : "Wpis do tego dnia";
+  const todo = data.events.filter(e=>evHas(e) && !evDone(e)), rb = $("resumeBtn");
+  rb.hidden = !todo.length;
+  if (todo.length){
+    const e = todo[todo.length-1];
+    rb.textContent = "Dokończ wpis"+(e.t ? " z "+e.t : "")+(todo.length>1 ? " · do rozpisania: "+todo.length : "");
+    rb.onclick = ()=>openFlow(e, 3, rb);
+  }
+  const evs = data.events.filter(evHas).slice().sort((a,b)=>(a.t||"99").localeCompare(b.t||"99"));
+  const box = $("evList"); box.innerHTML = "";
+  evs.forEach(e=>{
+    const sit = e.sit.trim(), em = evEmoText(e, true);
+    const sub = em || (e.body.length ? "Ciało: "+e.body.filter(id=>SYM[id]).map(id=>SYM[id][1]).join(", ") : "");
+    box.appendChild(lrow('<span class="tm">'+esc(e.t||"–")+'</span><span class="lt"><b>'+esc(sit ? (sit.length>80 ? sit.slice(0,80)+"…" : sit) : "Sytuacja nieopisana")+
+      '</b>'+(sub ? '<small>'+esc(sub.length>110 ? sub.slice(0,110)+"…" : sub)+'</small>' : '')+'</span>'+
+      (evDone(e) ? '' : '<span class="todo">do rozpisania</span>')+CHEV, b=>openFlow(e, 3, b)));
+  });
+  box.hidden = !evs.length; $("evEmpty").hidden = !!evs.length;
+  const felt = EMOTIONS.map((n,i)=>({n, v:data.ratings[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const cus = data.customs.filter(c=>c.v>0 && (c.n||"").trim());
+  const de = $("dayEmo"); de.innerHTML = "";
+  const drow = (n, v, ic, ct, focus)=>{
+    const b = lrow('<span class="ic" aria-hidden="true" style="--ct:'+ct+'">'+ic+'</span><span class="lt"><b>'+esc(n)+'</b></span>'+
+      '<span class="ibar" aria-hidden="true">'+[1,2,3,4].map(k=>'<i'+(k<=v ? ' class="on"' : '')+'></i>').join("")+'</span>'+
+      '<span class="ival">'+v+' · '+SHORT[v]+'</span>'+CHEV, b=>openDaySheet(focus, b));
+    b.setAttribute("aria-label", n+": "+v+" z 4, "+SCALE[v]); return b;
+  };
+  felt.forEach(x=>de.appendChild(drow(x.n, x.v, INFO[x.n].e, tint(INFO[x.n].c,.2), x.n)));
+  cus.forEach(c=>de.appendChild(drow(c.n.trim(), c.v, "✍️", "var(--fill)", null)));
+  de.hidden = !(felt.length || cus.length); $("dayEmpty").hidden = !de.hidden;
+  $("dayBtn").textContent = de.hidden ? "Oceń emocje dnia" : "Zmień oceny dnia";
+  let intro = false; try{ intro = !localStorage.getItem("app:intro") && !dayKeys().length; }catch(e){}
+  $("intro").hidden = !intro;
+  updateProgress();
+}
+$("startBtn").onclick = ()=>openFlow(null, 1, $("startBtn"));
+$("dayBtn").onclick = ()=>openDaySheet(null, $("dayBtn"));
+$("introOk").onclick = ()=>{ try{ localStorage.setItem("app:intro","1"); }catch(e){} $("intro").hidden = true; };
+
+/* ---------- Wpis krok po kroku: 1 ciało -> 2 emocje -> 3 sytuacja -> zapisano ----------
+   Na laptopie (>= 1000 px) ciało i emocje są obok siebie w jednym kroku. Wpis trafia do data.events
+   przy pierwszej treści (z godziną) i zapisuje się sam; zamknięcie w połowie zostawia go „do rozpisania”. */
+let act = null, actFresh = true, flowStep = 1, bodyMapEl = null;
+const emoOpen = {};          // opisy rozwinięte lub zwinięte ręcznie: "f:Smutek" (wpis), "d:Smutek" (oceny dnia)
+function newEvent(){ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:"", sit:"", th:"", emo:[], emoV:{}, emoX:"", body:[], beh:""}; }
+function wide(){ return matchMedia("(min-width:1000px)").matches; }
+function pruneEvents(){ data.events = data.events.filter(e=>evHas(e) || e===act); }
 function syncAct(){
   const inList = data.events.includes(act);
   if (evHas(act) && !inList){ if (!act.t) act.t = hhmm(new Date()); data.events.push(act); }
   else if (!evHas(act) && inList && actFresh){ data.events.splice(data.events.indexOf(act), 1); act.t = ""; }
-  actLast = Date.now(); paintAct();
 }
-function actChanged(){ syncAct(); queueSave(); }
-function toTop(){ window.scrollTo({top:0, behavior:"smooth"}); const l = document.querySelector(".dz-l"); if (l) l.scrollTop = 0; }
-function openAct(e){ flushSave(); act = e; actFresh = false; actLast = Date.now(); pruneEvents(); renderMain(); toTop(); }
-function newAct(){ flushSave(); resetAct(); pruneEvents(); renderMain(); }
-$("actNew").onclick = ()=>{ newAct(); toTop(); };
-function renderMain(){ renderBodyBox(); renderEmos(); renderProc(); renderEvList(); paintAct(); updateProgress(); }
+function actChanged(){ syncAct(); queueSave(); paintFlow(); }
+/* ocena dnia = najwyższe nasilenie z wpisów; ocena wpisana ręcznie w „Ocenach dnia” zostaje, jeśli jest wyższa */
+function syncDayRatings(names){
+  names.forEach(n=>{
+    const i = EMOTIONS.indexOf(n); if (i<0) return;
+    const vals = data.events.filter(evHas).map(e=>e.emoV[n]||0).filter(v=>v>0);
+    if (vals.length){
+      const mx = Math.max(...vals);
+      if (data.rauto[i] || data.ratings[i]==null || mx > data.ratings[i]){ data.ratings[i] = mx; data.rauto[i] = true; }
+    } else if (data.rauto[i]){ delete data.ratings[i]; delete data.rauto[i]; }
+  });
+}
+function resetFlowView(){ Object.keys(emoOpen).forEach(k=>{ if (k.startsWith("f:")) delete emoOpen[k]; }); renderBodyBox(); renderEmos(); fillStep3(); }
+function openFlow(e, step, opener){
+  flushSave(); act = e || newEvent(); actFresh = !e;
+  resetFlowView();
+  openSheet("flow", opener);
+  flowStep = 0; goStep(step || 1);
+}
+function flowClosed(){ flushSave(); pruneEvents(); act = null; renderHome(); }
+function goStep(n){
+  if (!act) return;
+  if (wide() && n===2) n = 1;
+  if (n!==flowStep && (n===2 || n===1)) renderEmos();         // pasujące emocje liczone przy wejściu, nie przy każdej ocenie
+  if (n===1 && bodyMapEl) bodyMapEl.paint();
+  if (n===3) fillStep3();
+  if (n===4) fillDone();
+  flowStep = n; $("flow").dataset.step = n;
+  $("flowBody").scrollTop = 0;
+  paintFlow();
+}
+function plural(k, a, b, c){ return k===1 ? a : (k%10>=2 && k%10<=4 && (k%100<10 || k%100>=20)) ? b : c; }
+function paintFlow(){
+  if (!act) return;
+  const n = flowStep, has = evHas(act), w = wide();
+  $("flowT").textContent = n===4 ? "Zapisano" : actFresh ? "Nowy wpis" : "Wpis";
+  $("flowTime").textContent = act.t || "";
+  $("stepper").hidden = n===4;
+  $("stepper").querySelectorAll("button").forEach(b=>{
+    const g = Number(b.dataset.go), cur = g===n;
+    if (cur) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current");
+    b.classList.toggle("done", g<n);
+  });
+  const back = $("flowBack"), next = $("flowNext");
+  back.hidden = n===1; back.textContent = n===4 ? "Nowy wpis" : "Wstecz";
+  if (n===1){
+    const k = matchEmotions(act.body).length;
+    next.textContent = w ? "Dalej: sytuacja" : k ? "Dalej · "+k+" "+plural(k,"pasująca emocja","pasujące emocje","pasujących emocji") : "Dalej";
+  } else if (n===2) next.textContent = "Dalej: sytuacja";
+  else if (n===3) next.textContent = !has ? "Zamknij" : actFresh ? "Zapisz wpis" : "Gotowe";
+  else next.textContent = "Gotowe";
+  $("flowDel").hidden = !(n===3 && has && !actFresh);
+}
+$("stepper").onclick = e=>{ const b = e.target.closest("button[data-go]"); if (b) goStep(Number(b.dataset.go)); };
+$("flowBack").onclick = ()=>{
+  if (flowStep===4){ flushSave(); act = newEvent(); actFresh = true; resetFlowView(); goStep(1); return; }
+  goStep(flowStep===3 && wide() ? 1 : flowStep-1);
+};
+$("flowNext").onclick = ()=>{
+  if (flowStep===1) goStep(wide() ? 3 : 2);
+  else if (flowStep===2) goStep(3);
+  else if (flowStep===3){
+    if (evHas(act) && actFresh){ flushSave(); goStep(4); }
+    else { const had = evHas(act); closeSheet("flow"); if (had) toast("Zmiany zapisane"); }
+  } else closeSheet("flow");
+};
+$("flowClose").onclick = ()=>{
+  const keep = flowStep<4 && evHas(act), todo = keep && !evDone(act);
+  closeSheet("flow");
+  if (keep) toast(todo ? "Zapisano. Dokończysz później z ekranu „Dziś”." : "Zapisano");
+};
+$("flowDel").onclick = ()=>{
+  if (!confirm("Usunąć ten wpis?")) return;
+  const names = Object.keys(act.emoV);
+  data.events = data.events.filter(x=>x!==act); act.body = []; act.emo = []; act.emoV = {}; act.sit = act.th = act.beh = act.emoX = "";
+  syncDayRatings(names); queueSave(); closeSheet("flow"); toast("Wpis usunięty");
+};
+
+/* krok 1: sylwetka */
 function renderBodyBox(){
   const box = $("bodyBox"); box.innerHTML = "";
-  bodyMapEl = bodyMap(act, ()=>{ syncAct(); renderEmos(); paintProc(true); queueSave(); });
+  bodyMapEl = bodyMap(act, ()=>{ syncAct(); renderEmos(); queueSave(); paintFlow(); });
   box.appendChild(bodyMapEl);
 }
-function paintAct(){
-  const saved = evHas(act) && data.events.includes(act);
-  $("bodyH").textContent = actFresh ? "Co czujesz teraz w ciele?" : "Wpis z "+(act.t || "tego dnia");
-  $("actBar").hidden = actFresh && !saved;
-  $("actStamp").textContent = actFresh ? "✓ Zapisano "+act.t+". Resztę możesz rozpisać później." : "Zmieniasz zapisany wpis.";
-  const tm = $("procTime"); if (tm && document.activeElement!==tm) tm.value = act.t;
-  const pt = $("procT"); if (pt) pt.textContent = act.t ? "Wpis z "+act.t : "Nowy wpis";
-  const ok = $("procOk"); if (ok) ok.disabled = !evHas(act);
-  const del = $("procDel"); if (del) del.hidden = !saved;
-}
-
-/* Emocje: najpierw pasujące do zaznaczonych odczuć (od razu z opisem), potem pozostałe (opis po dotknięciu nazwy).
-   Kolejność zależy tylko od ciała, więc ocena czy wybór w kroku 3 nie przestawia listy pod palcem. */
+/* krok 2: na górze emocje pasujące do ciała (i już wybrane), od razu z opisem; niżej pozostałe, zwinięte */
 function renderEmos(){
-  const hits = matchEmotions(act.body), names = hits.map(m=>m.n), other = {};
-  data.events.forEach(e=>{ if (e!==act) e.emo.forEach(n=>{ other[n] = (other[n]||0)+1; }); });
-  const top = $("emoTop"), list = $("list"); top.innerHTML = ""; list.innerHTML = "";
-  if (hits.length){
-    const h = document.createElement("h3"); h.className = "sub"; h.textContent = "Pasują do zaznaczonych odczuć"; top.appendChild(h);
-    hits.forEach(m=>top.appendChild(emoCard(m.n, m, other[m.n])));
-  } else {
+  if (!act) return;
+  const hits = matchEmotions(act.body), hn = hits.map(m=>m.n);
+  const topN = hn.concat(act.emo.filter(n=>EMOTIONS.includes(n) && !hn.includes(n)));
+  const top = $("emoTop"), rest = $("emoRest"); top.innerHTML = ""; rest.innerHTML = "";
+  topN.forEach(n=>top.appendChild(emoCard(n, {mode:"flow", match:hits.find(m=>m.n===n), open:true})));
+  if (!topN.length){
     const p = document.createElement("p"); p.className = "emohint";
-    p.textContent = "Zaznacz odczucia w sylwetce, a tutaj pojawią się pasujące emocje z opisem i radami. Możesz też od razu ocenić emocje z listy.";
+    p.textContent = "Nie zaznaczono odczuć w ciele. Wybierz emocje z listy i oceń, jak są silne.";
     top.appendChild(p);
   }
-  $("emoRestH").textContent = hits.length ? "Pozostałe emocje" : "Wszystkie emocje";
-  EMOTIONS.forEach(n=>{ if (!names.includes(n)) list.appendChild(emoCard(n, null, other[n])); });
+  EMOTIONS.forEach(n=>{ if (!topN.includes(n)) rest.appendChild(emoCard(n, {mode:"flow", compact:true})); });
+  $("emoRestH").textContent = topN.length ? "Inne emocje" : "Wszystkie emocje";
+  $("emoS").textContent = hits.length ? "Na górze emocje pasujące do zaznaczonych odczuć. Przeczytaj opis i oceń nasilenie; 0 znaczy „nie czuję”."
+    : "Dotknij emocji, żeby zobaczyć opis, i oceń nasilenie.";
+  if (document.activeElement!==$("emoX")) $("emoX").value = act.emoX;
 }
-/* opis pod nazwą: po co jest, co teraz, na co dzień, (jak rozpoznać), źródła */
+$("emoX").addEventListener("input", ()=>{ if (act){ act.emoX = $("emoX").value; actChanged(); } });
+/* opis pod nazwą: po co jest, teraz, na co dzień, (jak rozpoznać), źródła */
 function descHtml(n){
   const c = COPE[n], d = DESC[n];
   return "<p><b>Po co jest ta emocja</b>"+c[0]+"</p><p><b>Teraz, gdy jest silna</b>"+c[1]+"</p><p><b>Na co dzień, gdy wraca</b>"+c[2]+"</p>"+
@@ -922,35 +1211,43 @@ function descHtml(n){
     '</p><p><em>Zachowanie:</em> '+d[2]+'</p><p><em>Kiedy:</em> '+d[3]+'</p></details>'+
     '<p class="src">Źródła: '+c[3]+"</p>";
 }
-function emoCard(n, m, other){
-  const i = EMOTIONS.indexOf(n), open = n in emoOpen ? emoOpen[n] : !!m;
+/* karta emocji: mode "flow" = nasilenie w bieżącym wpisie, "day" = ocena dnia (z komentarzem) */
+function emoCard(n, o){
+  const i = EMOTIONS.indexOf(n), flow = o.mode==="flow", key = (flow ? "f:" : "d:")+n;
+  const val = ()=>flow ? (act.emoV[n] || null) : data.ratings[i];
+  const open = key in emoOpen ? emoOpen[key] : !!o.open;
   const c = document.createElement("div");
-  c.className = "ecard"+(open ? " open" : "")+(data.ratings[i]!=null ? " done" : "");
+  c.className = "ecard"+(open ? " open" : "")+(o.compact ? " compact" : "");
   c.dataset.n = n; c.style.setProperty("--ct", tint(INFO[n].c, .2));
   const head = document.createElement("div"); head.className = "ehead";
-  head.innerHTML = '<span class="eic" aria-hidden="true">'+INFO[n].e+'</span>';
-  const nb = document.createElement("button"); nb.type = "button"; nb.className = "ename"; nb.textContent = n;
-  nb.setAttribute("aria-expanded", String(open)); head.appendChild(nb);
-  const badge = [m ? (m.strong ? "● pasuje do ciała" : "○ może pasować") : "", other ? "wybrana w sytuacji"+(other>1 ? " ×"+other : "") : ""].filter(Boolean);
-  if (badge.length){ const b = document.createElement("span"); b.className = "ebadge"+(m ? "" : " soft"); b.textContent = badge.join(" · "); head.appendChild(b); }
-  const g = document.createElement("span"); g.className = "grow"; head.appendChild(g);
+  const nb = document.createElement("button"); nb.type = "button"; nb.className = "ename"; nb.setAttribute("aria-expanded", String(open));
+  const badge = o.match ? (o.match.strong ? "pasuje do ciała" : "może pasować") : "";
+  nb.innerHTML = '<span class="eic" aria-hidden="true">'+INFO[n].e+'</span><span class="en">'+n+'</span>'+
+    (badge ? '<span class="ebadge">'+badge+'</span>' : '')+'<span class="eval"></span>';
+  head.appendChild(nb);
+  const ev = nb.querySelector(".eval");
+  const paintVal = ()=>{
+    const v = val();
+    ev.textContent = flow ? (v ? "✓ "+v+" · "+SHORT[v] : act.emo.includes(n) ? "✓ w tym wpisie" : "") : "";
+    c.classList.toggle("done", v!=null);
+  };
+  const ta = flow ? null : commentBox(()=>data.comments[i]||"", t=>{ if (t) data.comments[i] = t; else delete data.comments[i]; }, head);
   const desc = document.createElement("div"); desc.className = "edesc"; desc.hidden = !open;
   if (open) desc.innerHTML = descHtml(n);
   nb.onclick = ()=>{
     const op = desc.hidden; if (op && !desc.firstChild) desc.innerHTML = descHtml(n);
-    desc.hidden = !op; emoOpen[n] = op; c.classList.toggle("open", op); nb.setAttribute("aria-expanded", String(op));
+    desc.hidden = !op; emoOpen[key] = op; c.classList.toggle("open", op); nb.setAttribute("aria-expanded", String(op));
   };
-  const ta = commentBox(()=>data.comments[i]||"", t=>{ if (t) data.comments[i] = t; else delete data.comments[i]; }, head);
-  c.appendChild(head); c.appendChild(desc); c.appendChild(ta);
-  c.appendChild(chipsEl("e"+i, data.ratings[i], "Nasilenie: "+n, v=>{
-    data.ratings[i] = v; c.classList.add("done");
-    /* emocja oceniona na 1-4 trafia do bieżącego wpisu (krok 3), jeśli coś już w nim jest */
-    if (evHas(act)){
-      const k = act.emo.indexOf(n);
-      if (v>0 && k<0) act.emo.push(n); else if (v===0 && k>=0) act.emo.splice(k,1);
-      actLast = Date.now(); paintProc();
-    }
+  c.appendChild(head); c.appendChild(desc); if (ta) c.appendChild(ta);
+  c.appendChild(chipsEl((flow ? "f" : "d")+i, val(), "Nasilenie: "+n, v=>{
+    if (flow){
+      if (v>0){ act.emoV[n] = v; if (!act.emo.includes(n)) act.emo.push(n); }
+      else { delete act.emoV[n]; act.emo = act.emo.filter(x=>x!==n); }
+      syncAct(); syncDayRatings([n]); paintFlow(); if (bodyMapEl && wide()) bodyMapEl.paint();
+    } else { data.ratings[i] = v; delete data.rauto[i]; }
+    paintVal();
   }));
+  paintVal();
   return c;
 }
 function commentBox(get, set, head){
@@ -969,11 +1266,51 @@ function chipsEl(group, value, label, onSet){
     const id = group+"_"+v;
     const inp = document.createElement("input"); inp.type = "radio"; inp.name = group; inp.value = v; inp.id = id; inp.checked = value===v;
     inp.addEventListener("change", ()=>{ onSet(v); updateProgress(); queueSave(); });
-    const lab = document.createElement("label"); lab.setAttribute("for", id); lab.textContent = v; lab.title = SCALE[v];
+    const lab = document.createElement("label"); lab.setAttribute("for", id); lab.title = SCALE[v];
+    lab.innerHTML = v+"<small>"+SHORT[v]+"</small>";
     chips.appendChild(inp); chips.appendChild(lab);
   }
   return chips;
 }
+/* krok 3: podsumowanie ciała i emocji (z „Zmień”), godzina, sytuacja, myśli, zachowanie */
+function fillStep3(){
+  if (!act) return;
+  const s = $("flowSum"); s.innerHTML = "";
+  s.appendChild(lrow('<span class="lt"><small>Ciało</small><b>'+esc(act.body.length ? bodyText(act.body) : "nic nie zaznaczono")+'</b></span><span class="lk">Zmień</span>', ()=>goStep(1)));
+  s.appendChild(lrow('<span class="lt"><small>Emocje</small><b>'+esc(evEmoText(act, true) || "nie wybrano")+'</b></span><span class="lk">Zmień</span>', ()=>goStep(2)));
+  const tr = document.createElement("label"); tr.className = "lrow"; tr.innerHTML = '<span class="lt"><b>Godzina</b></span>';
+  const tm = document.createElement("input"); tm.type = "time"; tm.id = "procTime"; tm.className = "tmin"; tm.value = act.t;
+  tm.addEventListener("change", ()=>{ act.t = tm.value; if (data.events.includes(act)) queueSave(); paintFlow(); });
+  tr.appendChild(tm); s.appendChild(tr);
+  $("fSit").value = act.sit; $("fTh").value = act.th; $("fBeh").value = act.beh;
+}
+[["fSit","sit"],["fTh","th"],["fBeh","beh"]].forEach(([id,k])=>$(id).addEventListener("input", ()=>{ if (act){ act[k] = $(id).value; actChanged(); } }));
+/* zapisano: podsumowanie i rada „co teraz” dla najsilniejszej emocji */
+function fillDone(){
+  const em = act.emo.filter(n=>COPE[n]);
+  const best = em.slice().sort((a,b)=>(act.emoV[b]||0)-(act.emoV[a]||0))[0] || (matchEmotions(act.body)[0] || {}).n;
+  $("doneT").textContent = "Wpis"+(act.t ? " z "+act.t : "")+" zapisany";
+  $("doneS").textContent = (evEmoText(act, true) || bodyText(act.body))+(evDone(act) ? "" : " · Sytuację możesz dopisać później, wpis ma znacznik „do rozpisania”.");
+  const tip = $("doneTip");
+  tip.hidden = !(best && COPE[best]);
+  if (!tip.hidden) tip.innerHTML = '<div class="k">Co może pomóc teraz</div><div class="tiph"><span class="eic" aria-hidden="true" style="--ct:'+tint(INFO[best].c,.2)+'">'+
+    INFO[best].e+'</span><b>'+best+'</b></div><p>'+COPE[best][1]+'</p><p class="src">Na co dzień: '+COPE[best][2]+'</p>';
+}
+
+/* ---------- Oceny dnia (wszystkie 20 emocji + własne) i poradnik ---------- */
+function openDaySheet(focusN, opener){
+  if (focusN) emoOpen["d:"+focusN] = true;
+  renderDaySheet(); openSheet("daySheet", opener);
+  const c = focusN && $("list").querySelector('.ecard[data-n="'+focusN+'"]');
+  $("daySheet").querySelector(".sh-body").scrollTop = c ? c.offsetTop - 12 : 0;
+}
+function renderDaySheet(){
+  const list = $("list"); list.innerHTML = "";
+  EMOTIONS.forEach(n=>list.appendChild(emoCard(n, {mode:"day"})));
+  const cl = $("customList"); cl.innerHTML = "";
+  data.customs.forEach((c,i)=>cl.appendChild(customRow(c, i)));
+}
+$("dayClose").onclick = ()=>closeSheet("daySheet");
 function customRow(c, i){
   const row = document.createElement("div"); row.className = "row"+(c.v!=null ? " done" : "");
   const head = document.createElement("div"); head.className = "name";
@@ -988,92 +1325,13 @@ function customRow(c, i){
   row.appendChild(chipsEl("c"+i, c.v, "Nasilenie: własne uczucie", v=>{ c.v = v; row.classList.add("done"); }));
   return row;
 }
-
-/* Rozpisanie bieżącego wpisu: sytuacja -> myśli -> emocje -> odczucia w ciele (z sylwetki) -> zachowanie */
-function step(n, title, help){
-  const st = document.createElement("div"); st.className = "step";
-  st.innerHTML = "<h3><i>"+n+"</i>"+title+"</h3>"+(help ? "<p>"+help+"</p>" : "");
-  return st;
-}
-function stepText(n, title, help, ph, e, key){
-  const st = step(n, title, help);
-  const ta = document.createElement("textarea"); ta.placeholder = ph; ta.value = e[key];
-  ta.addEventListener("input", ()=>{ e[key] = ta.value; actChanged(); });
-  st.appendChild(ta);
-  return st;
-}
-function renderProc(){
-  const c = $("proc"), e = act; c.innerHTML = ""; procChips = {};
-  const head = document.createElement("div"); head.className = "evhead";
-  const ttl = document.createElement("b"); ttl.id = "procT"; head.appendChild(ttl);
-  const tm = document.createElement("input"); tm.type = "time"; tm.id = "procTime"; tm.setAttribute("aria-label","Godzina wpisu");
-  tm.addEventListener("change", ()=>{ e.t = tm.value; if (data.events.includes(e)) queueSave(); paintAct(); });
-  head.appendChild(tm); c.appendChild(head);
-  c.appendChild(stepText(1, "Sytuacja", "Co się stało? Gdzie, kiedy, z kim? Same fakty, jak z kamery.",
-    "np. Szef przy wszystkich powiedział, że raport jest spóźniony.", e, "sit"));
-  c.appendChild(stepText(2, "Myśli", "Co przeszło Ci przez głowę? Zapisz dosłownie, w pierwszej osobie.",
-    "np. „Znowu wyszedłem na nieudacznika”.", e, "th"));
-  const st3 = step(3, "Emocje", "Które emocje się pojawiły? Ocenione wyżej na 1–4 zaznaczają się same; możesz to zmienić.");
-  const em = document.createElement("div"); em.className = "emos";
-  EMOTIONS.forEach(n=>{
-    const b = document.createElement("button"); b.type = "button"; b.className = "emo"; b.textContent = emoLabel(n);
-    b.onclick = ()=>{ const k = e.emo.indexOf(n); if (k<0) e.emo.push(n); else e.emo.splice(k,1); actChanged(); paintProc(); };
-    procChips[n] = b; em.appendChild(b);
-  });
-  procSug = document.createElement("p"); procSug.className = "legend";
-  const ox = document.createElement("input"); ox.type = "text"; ox.placeholder = "inne emocje (wpisz)"; ox.value = e.emoX;
-  ox.addEventListener("input", ()=>{ e.emoX = ox.value; actChanged(); });
-  st3.appendChild(em); st3.appendChild(procSug); st3.appendChild(ox);
-  c.appendChild(st3);
-  const st4 = step(4, "Odczucia w ciele", "");
-  procBody = document.createElement("p"); procBody.className = "bsum";
-  const edit = document.createElement("button"); edit.type = "button"; edit.className = "mini"; edit.textContent = "Zmień w sylwetce";
-  edit.onclick = toTop;
-  st4.appendChild(procBody); st4.appendChild(edit);
-  c.appendChild(st4);
-  c.appendChild(stepText(5, "Zachowanie", "Co zrobiłeś? A co miałeś ochotę zrobić?",
-    "np. Zamilkłem, a w domu trzasnąłem drzwiami.", e, "beh"));
-  const bar = document.createElement("div"); bar.className = "evbar";
-  const ok = document.createElement("button"); ok.className = "btn main"; ok.type = "button"; ok.id = "procOk"; ok.textContent = "Zapisz wpis";
-  ok.onclick = ()=>{
-    if (!evHas(act)) return;
-    const t = act.t; newAct(); toTop();
-    $("saved").className = ""; $("saved").textContent = "wpis z "+t+" zapisany";
-  };
-  const del = document.createElement("button"); del.className = "btn danger"; del.type = "button"; del.id = "procDel"; del.textContent = "Usuń wpis";
-  del.onclick = ()=>{
-    if (!confirm("Usunąć ten wpis?")) return;
-    data.events = data.events.filter(x=>x!==act); resetAct(); queueSave(); renderMain();
-  };
-  bar.appendChild(ok); bar.appendChild(del); c.appendChild(bar);
-  paintProc(true);
-}
-/* krok 3 i 4 po zmianie ciała, ocen lub wyboru emocji (bez przebudowy pól tekstowych) */
-function paintProc(skipMap){
-  const hits = matchEmotions(act.body).map(m=>m.n);
-  EMOTIONS.forEach(n=>{ const b = procChips[n]; if (b){ b.setAttribute("aria-pressed", String(act.emo.includes(n))); b.classList.toggle("sug", hits.includes(n)); } });
-  if (procSug){ procSug.textContent = hits.length ? "Przerywana ramka: pasuje do zaznaczonych odczuć ("+hits.join(", ")+")." : ""; procSug.hidden = !hits.length; }
-  if (procBody) procBody.textContent = act.body.length ? bodyText(act.body) : "Nic jeszcze nie zaznaczono w sylwetce.";
-  if (bodyMapEl && !skipMap) bodyMapEl.paint();
-}
-function renderEvList(){
-  const box = $("evList"); box.innerHTML = "";
-  const evs = data.events.filter(e=>e!==act && evHas(e)).sort((a,b)=>(a.t||"99").localeCompare(b.t||"99"));
-  evs.forEach(e=>box.appendChild(evSummary(e)));
-  $("evHead").hidden = !evs.length;
-}
-function evSummary(e){
-  const c = document.createElement("div"); c.className = "ev";
-  const b = document.createElement("button"); b.type = "button"; b.className = "evsum";
-  const sit = e.sit.trim(), emos = evEmos(e), done = evDone(e);
-  const line2 = emos.length ? emos.map(emoLabel).join(", ") : (e.body.length ? "ciało: "+e.body.filter(id=>SYM[id]).map(id=>SYM[id][1]).join(", ") : "");
-  b.innerHTML = '<span class="t">'+esc(e.t||"·")+'</span><span class="s">'+(sit ? esc(sit.length>90 ? sit.slice(0,90)+"…" : sit) : "<i>sytuacja nierozpisana</i>")+
-    (done ? '' : '<span class="todo">do rozpisania</span>')+'<small>'+esc(line2.length>120 ? line2.slice(0,120)+"…" : line2)+'</small></span>'+
-    '<span class="mini">'+(done ? "Otwórz" : "Rozpisz")+'</span>';
-  b.onclick = ()=>openAct(e);
-  c.appendChild(b);
-  return c;
-}
+const GUIDES = {steps:"Jak rozpoznać, co czuję", ref:"Ściągawka: 20 emocji", help:"Kiedy poprosić o pomoc"};
+document.querySelectorAll("[data-guide]").forEach(b=>{ b.onclick = ()=>{
+  const g = b.dataset.guide; $("guideT").textContent = GUIDES[g];
+  $("guide").querySelectorAll("[data-g]").forEach(x=>{ x.hidden = x.dataset.g!==g; });
+  openSheet("guide", b); $("guide").querySelector(".sh-body").scrollTop = 0;
+}; });
+$("guideClose").onclick = ()=>closeSheet("guide");
 
 /* Sylwetka do klikania: odczucia dotkniętej części od razu obok (bez przechodzenia przez listę),
    „Całe ciało i energia” pod sylwetką, lista zaznaczonych do szybkiego odznaczania. onChange po każdej zmianie. */
@@ -1152,9 +1410,7 @@ function bodyMap(e, onChange){
     if (hits.length){
       const p = document.createElement("p"); p.className = "jumpl";
       p.innerHTML = "<span><b>Pasuje do:</b> "+esc(hits.map(m=>emoLabel(m.n)).join(", "))+"</span>";
-      const j = document.createElement("button"); j.type = "button"; j.className = "mini jump"; j.textContent = "Zobacz niżej ↓";
-      j.onclick = ()=>scrollToEl($("emoH"));
-      p.appendChild(j); learn.appendChild(p);
+      learn.appendChild(p);
     }
     e.emo.forEach(n=>{
       const typical = Object.values(SYM).filter(x=>x[2][n]===2);
@@ -1170,13 +1426,11 @@ function bodyMap(e, onChange){
   return st;
 }
 
-/* Powrót do aplikacji: po północy nowy dzień, po pół godzinie przerwy nowy wpis (poprzedni zostaje na liście) */
-let hiddenAt = 0, hidToday = false;
+/* Powrót do aplikacji po północy: nowy dzień (gdy żaden arkusz nie jest otwarty) */
+let hidToday = false;
 document.addEventListener("visibilitychange", ()=>{
-  if (document.hidden){ hiddenAt = Date.now(); hidToday = current===todayISO(); return; }
-  if (hidToday && current!==todayISO()){ load(todayISO()); return; }
-  const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches("textarea,input");
-  if (hiddenAt && Date.now()-hiddenAt > 30*60*1000 && evHas(act) && !typing) newAct();
+  if (document.hidden){ hidToday = current===todayISO(); return; }
+  if (hidToday && current!==todayISO() && !sheetStack.length) load(todayISO());
 });
 
 function queueSave(){
@@ -1201,7 +1455,7 @@ function save(){
 }
 function load(dateStr){
   flushSave();
-  current = dateStr; resetAct();
+  current = dateStr; act = null;
   const stored = lsGet("emo:"+current);
   data = normalize(stored);
   $("saved").className = "";
@@ -1220,10 +1474,10 @@ function shift(n){
 $("prev").onclick = ()=>shift(-1);
 $("next").onclick = ()=>shift(1);
 $("picker").onchange = e => { if(e.target.value) load(e.target.value); };
-$("addCustom").onclick = ()=>{ data.customs.push({n:"",v:null,c:""}); render(); queueSave(); };
+$("addCustom").onclick = ()=>{ data.customs.push({n:"",v:null,c:""}); render(); queueSave(); const l = $("customList").querySelectorAll("input[type=text]"); if (l.length) l[l.length-1].focus(); };
 $("clearBtn").onclick = ()=>{
   if(!confirm("Wyczyścić wszystkie oceny, komentarze, sytuacje i Man cave z tego dnia?")) return;
-  data = newDay(); resetAct(); render(); queueSave();
+  data = newDay(); render(); queueSave(); toast("Dzień wyczyszczony");
 };
 window.addEventListener("pagehide", flushSave);
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushSave(); });
@@ -1485,7 +1739,7 @@ function reportBody(from, to, skipZero){
         (x.c ? '<div class="cm">'+esc(x.c).replace(/\n/g,"<br>")+'</div>' : '')+'</div>';
     });
     evs.forEach((e,j)=>{
-      const f = [["Sytuacja",e.sit],["Myśli",e.th],["Emocje",evEmos(e).join(", ")],["Ciało",bodyText(e.body)],["Zachowanie",e.beh]].filter(x=>x[1].trim());
+      const f = [["Sytuacja",e.sit],["Myśli",e.th],["Emocje",evEmoText(e)],["Ciało",bodyText(e.body)],["Zachowanie",e.beh]].filter(x=>x[1].trim());
       html += '<div class="rev"><div class="evh">Sytuacja '+(j+1)+(e.t ? ' · '+esc(e.t) : '')+'</div>'+
         f.map(x=>'<div class="cm"><b>'+x[0]+':</b> '+esc(x[1].trim()).replace(/\n/g,"<br>")+'</div>').join("")+'</div>';
     });
@@ -1554,7 +1808,7 @@ function csvText(from, to, skipZero){
       if (c || (v!=null && (v>0 || !skipZero))) rows.push([date,"",kind,n,v==null?"":v,v==null?"":SCALE[v],c,"","","",""]); };
     EMOTIONS.forEach((n,i)=>rate("ocena", n, d.ratings[i], d.comments[i]));
     d.customs.forEach(c=>rate("własne uczucie", (c.n||"").trim()||"(własne uczucie)", c.v, c.c));
-    d.events.filter(evHas).forEach(e=>rows.push([date, e.t||"", "sytuacja", evEmos(e).join(", "), "", "", "",
+    d.events.filter(evHas).forEach(e=>rows.push([date, e.t||"", "sytuacja", evEmoText(e), "", "", "",
       e.sit.trim(), e.th.trim(), bodyText(e.body), e.beh.trim()]));
     if (manHas(d.man)) rows.push([date,"","man cave","","","","","","","","",
       MAN.filter(x=>d.man.c.includes(x[0])).map(x=>x[2]).join(", "), d.man.r||"", labNmol(d.man.lab) ? fnum(labNmol(d.man.lab),2) : ""]);
