@@ -3,7 +3,7 @@
  * Aktualizacja: kazde otwarcie z internetem pobiera index.html z serwera (patrz fetch), wiec nowa wersja
  * jest od razu. Strona dodatkowo porownuje build.txt z serwera ze swoim <meta name="build"> po powrocie
  * do aplikacji i przeladowuje sie, gdy zejdzie do tla. VERSION zmienia web/publish.ps1. */
-const VERSION = "aa1995e1a536";
+const VERSION = "3099bae2276b";
 const CACHE = "dziennik-" + VERSION;
 const FILES = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 

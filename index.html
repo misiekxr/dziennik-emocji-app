@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2026-12-30 18:55|aa1995e1a536">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eADV1OzK+eS2GqG2oPJ9QQSe3sPwlor2Wtm2xRsFL/k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2027-01-01 13:43|3099bae2276b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YbLcGgL2+lnYyQV5whxAz/L4BTicdtgkxCC6+Mf1Vzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -387,6 +387,25 @@
     .toast{bottom:28px}
   }
 
+  /* Ustawienia: przełączniki jak w iOS, karty zmian od użytkowników */
+  .sw{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:51px;height:31px;margin:0;border-radius:999px;background:var(--fill);
+    position:relative;cursor:pointer;transition:background .2s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#FFFFFF;
+    box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+  .sw:checked{background:#248A3D}
+  .sw:checked::after{transform:translateX(20px)}
+  .sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  label.lrow{cursor:pointer}
+  .lrow .del{flex:0 0 auto;border:0;background:none;color:var(--danger);font:inherit;font-size:.86rem;font-weight:600;padding:10px 4px;cursor:pointer}
+  .chg{background:var(--surface);border-radius:14px;padding:14px 16px 6px;margin-bottom:10px}
+  .chg h3{margin:0 0 2px;font-size:1.02rem;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chg .meta{font-size:.78rem;color:var(--muted);margin:0 0 8px}
+  .chg p{margin:0 0 10px;font-size:.9rem}
+  .chg label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-top:1px solid var(--sep);
+    font-weight:600;font-size:.92rem;cursor:pointer}
+  .newb{font-size:.7rem;font-weight:700;color:#FFFFFF;background:#0066CC;border-radius:999px;padding:2px 8px}
+  .sheet .field:first-child{margin-top:0}
+
   @media (prefers-reduced-motion:reduce){ .sheet,.sh-in,.toast{transition:none !important} }
 
   /* iPhone powiększa ekran przy wpisywaniu w pole z czcionką < 16 px */
@@ -489,6 +508,7 @@
     <div class="hero" id="manHero"></div>
     <h2>Codzienna lista</h2>
     <div class="mlist" id="manList"></div>
+    <button class="btn wide" id="manEdit" type="button">Edytuj listę</button>
     <h2>Jak męsko się dziś czuję?</h2>
     <div class="mrate" id="manRate" role="group" aria-label="Ocena od 1 do 5"></div>
     <h2>Testosteron: wynik badania krwi</h2>
@@ -514,7 +534,14 @@
   </div>
 
   <div id="pPanel" role="tabpanel" aria-labelledby="tabPanel" hidden>
-    <h2 style="margin-top:14px"><span class="onlyApp">Aktualizacje</span><span class="onlyWeb">Wersja i instalacja</span></h2>
+    <h2 style="margin-top:14px">Ustawienia</h2>
+    <div class="group">
+      <button class="lrow" type="button" id="setMan"><span class="ic" aria-hidden="true">⚡</span><span class="lt"><b>Moja lista Man cave</b><small id="setManS"></small></span><span class="chev" aria-hidden="true"></span></button>
+      <button class="lrow" type="button" id="setChg"><span class="ic" aria-hidden="true">🧩</span><span class="lt"><b>Zmiany od użytkowników</b><small id="setChgS"></small></span><span class="chev" aria-hidden="true"></span></button>
+    </div>
+    <p class="note">Ustawienia są tylko Twoje: zostają na tym urządzeniu i w kopii zapasowej.</p>
+
+    <h2><span class="onlyApp">Aktualizacje</span><span class="onlyWeb">Wersja i instalacja</span></h2>
     <div class="panel">
       <div class="ustate" id="updState"><span class="ico" aria-hidden="true">…</span><div><b></b><small></small></div></div>
       <dl class="kv" id="updKv"></dl>
@@ -658,6 +685,32 @@
   <div class="panel" data-g="help" style="font-size:.9rem">Rady w aplikacji to samopomoc i nie zastępują terapii. Porozmawiaj z psychologiem, psychoterapeutą lub psychiatrą, jeśli trudne emocje trzymają się na poziomie 3–4 ponad dwa tygodnie albo utrudniają sen, pracę lub relacje. <strong>Przy myślach o śmierci lub zrobieniu sobie krzywdy nie czekaj: zadzwoń pod 116 123 (telefon zaufania dla dorosłych), a w bezpośrednim zagrożeniu pod 112.</strong></div>
 
       <div id="ref" data-g="ref"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="manSheet" role="dialog" aria-modal="true" aria-labelledby="manSheetT" hidden>
+  <div class="sh-in">
+    <div class="sh-bar"><span></span><div class="sh-t" id="manSheetT">Moja lista Man cave</div><button class="sh-x r" id="manSheetClose" type="button">Gotowe</button></div>
+    <div class="sh-body">
+      <p class="fs-s" style="margin-top:8px">Lista jest tylko Twoja. Wyłączony nawyk znika z listy i z licznika; dni, w których był odhaczony, zostają w historii.</p>
+      <div class="group" id="manCfgList"></div>
+      <h3 class="sub">Dodaj własny nawyk</h3>
+      <div class="card">
+        <input type="text" class="field" id="ownN" placeholder="Nazwa, np. 10 min rozciągania" maxlength="60" autocomplete="off">
+        <input type="text" class="field" id="ownD" placeholder="Dopisek pod nazwą (nieobowiązkowo)" maxlength="80" autocomplete="off">
+        <button class="btn main wide" id="ownAdd" type="button" style="margin-top:12px">Dodaj do listy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="chgSheet" role="dialog" aria-modal="true" aria-labelledby="chgT" hidden>
+  <div class="sh-in">
+    <div class="sh-bar"><span></span><div class="sh-t" id="chgT">Zmiany od użytkowników</div><button class="sh-x r" id="chgClose" type="button">Gotowe</button></div>
+    <div class="sh-body">
+      <p class="fs-s" style="margin-top:8px" id="chgS"></p>
+      <div id="chgList"></div>
     </div>
   </div>
 </div>
@@ -936,7 +989,7 @@ function normalize(d){
   /* Man cave (od v1.9): odhaczone nawyki, ocena 1-5, wynik badania krwi; starsze dni dostają pusty */
   const m = d.man && typeof d.man==="object" ? d.man : {}, L = m.lab && typeof m.lab==="object" ? m.lab : {};
   const pos = v => (Number(v) > 0 ? Number(v) : null);
-  d.man = { c: strs(m.c).filter(id=>MAN.some(x=>x[0]===id)), r: [1,2,3,4,5].includes(m.r) ? m.r : null,
+  d.man = { c: strs(m.c).filter(id=>/^[a-z0-9_]{2,24}$/.test(id)), r: [1,2,3,4,5].includes(m.r) ? m.r : null,
     lab: pos(L.tt) ? {tt:pos(L.tt), u:["nmol","ngml","ngdl"].includes(L.u) ? L.u : "nmol", shbg:pos(L.shbg), alb:pos(L.alb),
       au:L.au==="gdl" ? "gdl" : "gl", std:!!L.std} : null };
   return d;
@@ -952,7 +1005,7 @@ function feltCount(){ return EMOTIONS.filter((n,i)=>data.ratings[i]>0).length; }
 function updateProgress(){
   const n = data.events.filter(evHas).length;
   $("progress").textContent = tab==="panel" ? ""
-    : tab==="man" ? "Man cave: "+manDone(data.man)+" z "+MAN_DAILY.length+(data.man.r ? " · ocena "+data.man.r+"/5" : "")
+    : tab==="man" ? "Man cave: "+manDone(data.man)+" z "+manDaily().length+(data.man.r ? " · ocena "+data.man.r+"/5" : "")
     : "wpisy "+n+" · emocje dnia "+feltCount();
 }
 
@@ -1021,6 +1074,8 @@ function hideSheet(id){
   if (!sheetStack.length) document.body.classList.remove("modal");
   if (id==="flow") flowClosed();
   if (id==="daySheet") renderHome();
+  if (id==="chgSheet") chgClosed();
+  if (id==="manSheet" || id==="chgSheet"){ renderSettings(); if (tab==="man") renderMan(); }
   if (s && s.opener && document.contains(s.opener)){ try{ s.opener.focus({preventScroll:true}); }catch(e){} }
 }
 window.addEventListener("popstate", ()=>{ const top = sheetStack[sheetStack.length-1]; if (top) hideSheet(top.id); });
@@ -1498,12 +1553,46 @@ const MAN = [
   ["alko","🚫","Bez alkoholu",""],
   ["napar","🍵","Napar","imbir, cynamon, cytryna, miód"]
 ];
-const MAN_DAILY = MAN.filter(x=>!x[4]);
+/* ---------- Ustawienia użytkownika: własna lista Man cave i zmiany od użytkowników ----------
+   Wszystko w localStorage tego urządzenia (app:uid, app:manCfg, app:changes) i w kopii zapasowej.
+   Zmiana zaproponowana przez użytkownika = wpis w CHANGES (id nie zmieniać, t = nazwa, opis = co zmienia);
+   u autora (by = jego app:uid) włączona od razu, pozostali dostają pytanie „Nowe w aplikacji”. by:null = autor aplikacji. */
+const CHANGES = [
+  {id:"zimny", v:"1.12", by:null, t:"Zimny prysznic w Man cave",
+   opis:"Dodaje do codziennej listy Man cave nawyk „Zimny prysznic” z dopiskiem „męskie działanie poza komfortem”. Po wyłączeniu znika z listy i z licznika; dni, w których był odhaczony, zostają w historii.",
+   man:["zimny","🚿","Zimny prysznic","męskie działanie poza komfortem"]}
+];
+function myUid(){
+  let u = lsGet("app:uid");
+  if (typeof u!=="string" || !/^[a-z0-9]{6,16}$/.test(u)){ u = (Math.random().toString(36).slice(2)+"000000").slice(0,10); lsSet("app:uid", u); }
+  return u;
+}
+let cfgCache = null, chgCache = null;
+function manCfg(){
+  if (cfgCache) return cfgCache;
+  const c = lsGet("app:manCfg") || {};
+  cfgCache = {off: Array.isArray(c.off) ? c.off.filter(x=>typeof x==="string") : [],
+    own: Array.isArray(c.own) ? c.own.filter(o=>o && /^u_[a-z0-9]{3,16}$/.test(o.id) && typeof o.n==="string" && o.n.trim())
+      .map(o=>({id:o.id, n:o.n.trim().slice(0,60), d:String(o.d||"").trim().slice(0,80)})) : []};
+  return cfgCache;
+}
+function saveManCfg(){ lsSet("app:manCfg", cfgCache); }
+function chgState(){ if (!chgCache){ const v = lsGet("app:changes"); chgCache = v && typeof v==="object" && !Array.isArray(v) ? v : {}; } return chgCache; }
+function chgMine(c){ return !!c.by && c.by===myUid(); }
+function changeOn(c){ const st = chgState(); return c.id in st ? !!st[c.id] : chgMine(c); }
+function changesPending(){ const st = chgState(); return CHANGES.filter(c=>!(c.id in st) && !chgMine(c)); }
+function setChange(c, on){ chgState()[c.id] = !!on; lsSet("app:changes", chgCache); }
+function ownItem(o){ return [o.id, "⭐", o.n, o.d]; }
+/* wszystkie znane nawyki (do raportów) i lista tego użytkownika (włączone zmiany, własne, bez wyłączonych) */
+function manAll(){ return MAN.concat(CHANGES.filter(c=>c.man).map(c=>c.man), manCfg().own.map(ownItem)); }
+function manOffered(){ return MAN.concat(CHANGES.filter(c=>c.man && changeOn(c)).map(c=>c.man), manCfg().own.map(ownItem)); }
+function manItems(){ const off = manCfg().off; return manOffered().filter(x=>!off.includes(x[0])); }
+function manDaily(){ return manItems().filter(x=>!x[4]); }
 const MAN_RATE = ["słabo","poniżej normy","w normie","mocno","pełna moc"];
 const C_RATE = "#C08A2C", C_HAB = "#3598BF", C_LAB = "#EC5A57", C_SURF = "#121A2B";
 let manRange = 30;
 function manHas(m){ return !!m && (m.c.length > 0 || m.r != null || !!m.lab); }
-function manDone(m){ return MAN_DAILY.filter(x=>m.c.includes(x[0])).length; }
+function manDone(m){ return manDaily().filter(x=>m.c.includes(x[0])).length; }
 function fnum(n, k){ return n==null ? "–" : n.toFixed(k==null ? 1 : k).replace(".", ","); }
 function mean(a){ return a.length ? a.reduce((s,x)=>s+x, 0)/a.length : null; }
 function labNmol(l){ return l && l.tt > 0 ? l.tt*(l.u==="ngml" ? 3.467 : l.u==="ngdl" ? 0.03467 : 1) : null; }
@@ -1524,7 +1613,7 @@ function meetThisMonth(){
 }
 function reactorSvg(done, total){
   const pt = (a, r)=>[(60 + r*Math.sin(a*Math.PI/180)).toFixed(1), (60 - r*Math.cos(a*Math.PI/180)).toFixed(1)];
-  const seg = 360/total, full = done >= total; let p = "";
+  const seg = 360/Math.max(1,total), full = total > 0 && done >= total; let p = "";
   for (let i = 0; i < total; i++){
     const a = pt(i*seg + 3, 46), b = pt((i+1)*seg - 3, 46);
     p += '<path d="M'+a[0]+' '+a[1]+' A46 46 0 0 1 '+b[0]+' '+b[1]+'" stroke="'+(i < done ? C_HAB : "#22304C")+'" stroke-width="9" fill="none"/>';
@@ -1536,11 +1625,12 @@ function reactorSvg(done, total){
     '<text x="60" y="65.5" text-anchor="middle" font-size="16" font-weight="700" fill="'+(full ? "#0A0F1A" : "#E8EDF5")+'">'+done+'</text></svg>';
 }
 function renderMan(){
-  const m = data.man, done = manDone(m), tot = MAN_DAILY.length;
+  const m = data.man, done = manDone(m), tot = manDaily().length;
   $("manHero").innerHTML = reactorSvg(done, tot)+'<div><div class="k">MAN CAVE</div><div class="t">'+done+' z '+tot+'</div><div class="s">'+
-    (done >= tot ? "komplet — pełna moc" : "nawyków "+(current===todayISO() ? "dziś" : "tego dnia"))+'</div></div>';
+    (!tot ? "lista pusta" : done >= tot ? "komplet — pełna moc" : "nawyków "+(current===todayISO() ? "dziś" : "tego dnia"))+'</div></div>';
   const meet = meetThisMonth();
-  $("manList").innerHTML = MAN.map(x=>{
+  const items = manItems();
+  $("manList").innerHTML = !items.length ? '<p class="empty">Lista jest pusta. Włącz nawyki w „Edytuj listę”.</p>' : items.map(x=>{
     const sub = x[4] ? x[3]+" · w tym miesiącu: "+(meet ? "✔ "+shortDate(meet) : "jeszcze nie") : x[3];
     return '<button class="mi" data-id="'+x[0]+'" aria-pressed="'+m.c.includes(x[0])+'"><span class="ic" aria-hidden="true">'+x[1]+'</span>'+
       '<span class="tx"><b>'+esc(x[2])+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span><span class="bx" aria-hidden="true"></span></button>';
@@ -1565,6 +1655,83 @@ $("manRng").onclick = e=>{
   [...$("manRng").children].forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
   renderTrend();
 };
+/* ustawienia: lista Man cave */
+function renderSettings(){
+  const cfg = manCfg(), offered = manOffered();
+  $("setManS").textContent = "włączone "+manItems().length+" z "+offered.length+(cfg.own.length ? " · własne: "+cfg.own.length : "");
+  const on = CHANGES.filter(changeOn).length, pend = changesPending().length;
+  $("setChgS").textContent = CHANGES.length+" "+plural(CHANGES.length,"zmiana","zmiany","zmian")+" · włączone u Ciebie: "+on+(pend ? " · nowe: "+pend : "");
+}
+function switchEl(id, on, label, onSet){
+  const sw = document.createElement("input"); sw.type = "checkbox"; sw.className = "sw"; sw.id = id; sw.setAttribute("role","switch");
+  sw.checked = on; sw.setAttribute("aria-label", label); sw.onchange = ()=>onSet(sw.checked);
+  return sw;
+}
+function renderManCfg(){
+  const cfg = manCfg(), box = $("manCfgList"), chg = CHANGES.filter(c=>c.man).map(c=>c.man[0]); box.innerHTML = "";
+  manOffered().forEach(x=>{
+    const own = x[0].startsWith("u_"), sid = "sw_"+x[0];
+    const l = document.createElement("label"); l.className = "lrow"; l.htmlFor = sid;
+    const sub = [x[3], x[4] && !x[3] ? "raz w miesiącu" : "", own ? "własny" : "", chg.includes(x[0]) ? "zmiana od użytkownika" : ""].filter(Boolean).join(" · ");
+    l.innerHTML = '<span class="ic" aria-hidden="true">'+x[1]+'</span><span class="lt"><b>'+esc(x[2])+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>';
+    if (own){
+      const d = document.createElement("button"); d.type = "button"; d.className = "del"; d.textContent = "Usuń"; d.setAttribute("aria-label", "Usuń: "+x[2]);
+      d.onclick = e=>{
+        e.preventDefault();
+        if (!confirm("Usunąć nawyk „"+x[2]+"”? Zniknie z listy i z raportów.")) return;
+        cfg.own = cfg.own.filter(o=>o.id!==x[0]); cfg.off = cfg.off.filter(i=>i!==x[0]); saveManCfg(); renderManCfg(); toast("Usunięto: "+x[2]);
+      };
+      l.appendChild(d);
+    }
+    l.appendChild(switchEl(sid, !cfg.off.includes(x[0]), "Na liście: "+x[2], on=>{
+      cfg.off = on ? cfg.off.filter(i=>i!==x[0]) : cfg.off.concat(x[0]); saveManCfg(); if (tab==="man") renderMan();
+    }));
+    box.appendChild(l);
+  });
+}
+function openManCfg(opener){ renderManCfg(); openSheet("manSheet", opener); $("manSheet").querySelector(".sh-body").scrollTop = 0; }
+function addOwn(){
+  const n = $("ownN").value.trim(); if (!n){ $("ownN").focus(); return; }
+  const cfg = manCfg();
+  cfg.own.push({id:"u_"+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,4), n:n.slice(0,60), d:$("ownD").value.trim().slice(0,80)});
+  saveManCfg(); $("ownN").value = ""; $("ownD").value = ""; renderManCfg(); if (tab==="man") renderMan(); toast("Dodano: "+n.slice(0,40));
+}
+$("ownAdd").onclick = addOwn;
+["ownN","ownD"].forEach(id=>$(id).addEventListener("keydown", e=>{ if (e.key==="Enter"){ e.preventDefault(); addOwn(); } }));
+$("manEdit").onclick = ()=>openManCfg($("manEdit"));
+$("setMan").onclick = ()=>openManCfg($("setMan"));
+$("manSheetClose").onclick = ()=>closeSheet("manSheet");
+/* ustawienia: zmiany od użytkowników; nowe pokazują się same (pytanie), każdy włącza je u siebie */
+let chgShown = [];
+function renderChanges(list){
+  const box = $("chgList"); box.innerHTML = "";
+  if (!list.length){ box.innerHTML = '<p class="empty">Na razie nie ma zmian do włączenia.</p>'; return; }
+  const pend = changesPending().map(c=>c.id);
+  list.slice().reverse().forEach(c=>{
+    const d = document.createElement("div"); d.className = "chg";
+    const who = chgMine(c) ? "Ty" : c.by ? "inny użytkownik" : "autor aplikacji";
+    d.innerHTML = '<h3>'+esc(c.t)+(pend.includes(c.id) ? '<span class="newb">Nowe</span>' : '')+'</h3>'+
+      '<p class="meta">Zaproponował: '+who+' · wersja '+esc(c.v)+'</p><p>'+esc(c.opis)+'</p>';
+    const l = document.createElement("label"); l.htmlFor = "chg_"+c.id; l.innerHTML = '<span>Włączone u mnie</span>';
+    l.appendChild(switchEl("chg_"+c.id, changeOn(c), "Włączone u mnie: "+c.t, on=>{
+      setChange(c, on); if (tab==="man") renderMan(); renderSettings(); toast((on ? "Włączone: " : "Wyłączone: ")+c.t);
+    }));
+    d.appendChild(l); box.appendChild(d);
+  });
+}
+function openChanges(auto, opener){
+  chgShown = auto ? changesPending() : [];
+  $("chgT").textContent = auto ? "Nowe w aplikacji" : "Zmiany od użytkowników";
+  $("chgS").textContent = auto
+    ? "Ktoś zaproponował zmianę w aplikacji. Każdy włącza ją u siebie osobno: zdecyduj, czy chcesz ją mieć. Później zmienisz to w „Panel → Ustawienia”."
+    : "Zmiany zaproponowane przez użytkowników. Każdy włącza je u siebie osobno; Twoje własne propozycje są u Ciebie włączone od razu.";
+  renderChanges(auto ? chgShown : CHANGES); openSheet("chgSheet", opener);
+}
+function chgClosed(){ chgShown.forEach(c=>{ if (!(c.id in chgState())) setChange(c, false); }); chgShown = []; }
+function askChanges(){ if (changesPending().length && dayKeys().length && !sheetStack.length && $("hist").hidden) openChanges(true); }
+$("setChg").onclick = ()=>openChanges(false, $("setChg"));
+$("chgClose").onclick = ()=>closeSheet("chgSheet");
+
 /* wynik badania krwi */
 function fillLab(){
   const l = data.man.lab;
@@ -1616,7 +1783,7 @@ function trendSummary(){
       " (średnio "+fnum(mean(last))+" w ostatnich 14 dniach, "+fnum(mean(prev))+" w 14 wcześniejszych).");
   } else out.push("Samopoczucie: za mało ocen na trend (potrzeba co najmniej 4 w każdym z dwóch okresów po 14 dni).");
   const hs = d28.slice(14).map(x=>x.h).filter(v=>v!=null);
-  if (hs.length) out.push("Nawyki: średnio "+fnum(mean(hs))+" z "+MAN_DAILY.length+" dziennie (ostatnie 14 dni).");
+  if (hs.length) out.push("Nawyki: średnio "+fnum(mean(hs))+" z "+manDaily().length+" dziennie (ostatnie 14 dni).");
   const dn = trendDays(manRange), hi = dn.filter(x=>x.r!=null && x.h!=null && x.h >= 8).map(x=>x.r), lo = dn.filter(x=>x.r!=null && (x.h==null || x.h < 8)).map(x=>x.r);
   if (hi.length >= 3 && lo.length >= 3) out.push("Dni z co najmniej 8 nawykami: ocena średnio "+fnum(mean(hi))+"; pozostałe dni: "+fnum(mean(lo))+".");
   const labs = labAll();
@@ -1636,7 +1803,7 @@ function barPath(x0, x1, y, base){
 /* jeden SVG, dwa panele na wspólnej osi dni (bez dwóch skal na jednym wykresie) */
 function trendSvg(days){
   const W = 320, L = 24, R = 44, top = 18, h1 = 92, gap = 34, h2 = 66, n = days.length, pw = W-L-R, band = pw/n;
-  const x = i=>L + band*(i+0.5), y1 = v=>top + h1 - (v-1)/4*h1, base2 = top+h1+gap+h2, y2 = v=>base2 - v/MAN_DAILY.length*h2, H = base2 + 18;
+  const x = i=>L + band*(i+0.5), y1 = v=>top + h1 - (v-1)/4*h1, base2 = top+h1+gap+h2, y2 = v=>base2 - v/Math.max(1, manDaily().length)*h2, H = base2 + 18;
   let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" tabindex="0" aria-label="Ocena 1–5 i liczba nawyków z ostatnich '+n+' dni. Strzałki zmieniają dzień.">';
   s += '<text x="'+L+'" y="10" class="ct">Jak męsko się czuję (1–5)</text>';
   [1,2,3,4,5].forEach(v=>{ s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y1(v)+'" y2="'+y1(v)+'" class="gl"/>'+(v%2 ? '<text x="'+(L-6)+'" y="'+(y1(v)+3)+'" class="tk" text-anchor="end">'+v+'</text>' : ''); });
@@ -1647,7 +1814,7 @@ function trendSvg(days){
   days.forEach((d,i)=>{ if (d.r!=null) s += '<circle cx="'+x(i).toFixed(1)+'" cy="'+y1(d.r)+'" r="4" fill="'+C_RATE+'" stroke="'+C_SURF+'" stroke-width="2"/>'; });
   if (lastMa >= 0) s += '<text x="'+(W-R+6)+'" y="'+(y1(ma[lastMa])+3).toFixed(1)+'" class="vl">'+fnum(ma[lastMa])+'</text><text x="'+(W-R+6)+'" y="'+(y1(ma[lastMa])+14).toFixed(1)+'" class="tk">śr. 7 dni</text>';
   else if (!days.some(d=>d.r!=null)) s += '<text x="'+(L+pw/2)+'" y="'+(top+h1/2+3)+'" class="tk" text-anchor="middle">brak ocen w tym okresie</text>';
-  s += '<text x="'+L+'" y="'+(top+h1+gap-8)+'" class="ct">Nawyki: zrobione z '+MAN_DAILY.length+'</text>';
+  s += '<text x="'+L+'" y="'+(top+h1+gap-8)+'" class="ct">Nawyki: zrobione z '+manDaily().length+'</text>';
   [0,5,10].forEach(v=>{ s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y2(v)+'" y2="'+y2(v)+'" class="gl"/><text x="'+(L-6)+'" y="'+(y2(v)+3)+'" class="tk" text-anchor="end">'+v+'</text>'; });
   const bw = Math.min(24, band-2);
   days.forEach((d,i)=>{ if (d.h) s += '<path d="'+barPath(x(i)-bw/2, x(i)+bw/2, y2(d.h), base2)+'" fill="'+C_HAB+'"/>'; });
@@ -1705,7 +1872,7 @@ function renderTrend(){
   $("manChart").innerHTML = trendSvg(days);
   const svg = $("manChart").querySelector("svg");
   bindChart($("manChart"), days.length, i=>{ const d = days[i], dt = parseISO(d.date);
-      return DAYS[dt.getDay()].slice(0,3).toLowerCase()+" "+shortDate(d.date)+" · ocena "+(d.r!=null ? d.r+"/5" : "–")+" · nawyki "+(d.h!=null ? d.h+"/"+MAN_DAILY.length : "–")+(d.lab ? " · T "+fnum(d.lab)+" nmol/l" : ""); },
+      return DAYS[dt.getDay()].slice(0,3).toLowerCase()+" "+shortDate(d.date)+" · ocena "+(d.r!=null ? d.r+"/5" : "–")+" · nawyki "+(d.h!=null ? d.h+"/"+manDaily().length : "–")+(d.lab ? " · T "+fnum(d.lab)+" nmol/l" : ""); },
     i=>{ const r = svg.querySelector('rect[data-i="'+i+'"]'); return Number(r.getAttribute("x")) + Number(r.getAttribute("width"))/2; });
   $("labChart").innerHTML = labSvg(labs);
   const ls = $("labChart").querySelector("svg");
@@ -1714,7 +1881,7 @@ function renderTrend(){
     j=>Number(ls.querySelector('circle[data-i="'+j+'"]').getAttribute("cx")));
   const rows = days.filter(d=>d.r!=null || d.h!=null || d.lab).reverse();
   $("manTable").innerHTML = rows.length ? '<table class="mt"><tr><th>Dzień</th><th>Ocena 1–5</th><th>Nawyki</th><th>Testosteron</th></tr>'+
-    rows.map(d=>"<tr><td>"+shortDate(d.date)+"</td><td>"+(d.r!=null ? d.r : "–")+"</td><td>"+(d.h!=null ? d.h+"/"+MAN_DAILY.length : "–")+"</td><td>"+(d.lab ? fnum(d.lab)+" nmol/l" : "–")+"</td></tr>").join("")+"</table>"
+    rows.map(d=>"<tr><td>"+shortDate(d.date)+"</td><td>"+(d.r!=null ? d.r : "–")+"</td><td>"+(d.h!=null ? d.h+"/"+manDaily().length : "–")+"</td><td>"+(d.lab ? fnum(d.lab)+" nmol/l" : "–")+"</td></tr>").join("")+"</table>"
     : '<p class="note" style="margin:6px 0 0">Brak danych w tym okresie.</p>';
 }
 
@@ -1744,8 +1911,8 @@ function reportBody(from, to, skipZero){
         f.map(x=>'<div class="cm"><b>'+x[0]+':</b> '+esc(x[1].trim()).replace(/\n/g,"<br>")+'</div>').join("")+'</div>';
     });
     if (manHas(d.man)){
-      const names = MAN.filter(x=>d.man.c.includes(x[0])).map(x=>x[2]), l = d.man.lab, n = labNmol(l), f = freeT(l);
-      html += '<div class="rman"><div class="evh">Man cave · '+manDone(d.man)+' z '+MAN_DAILY.length+
+      const names = manAll().filter(x=>d.man.c.includes(x[0])).map(x=>x[2]), l = d.man.lab, n = labNmol(l), f = freeT(l);
+      html += '<div class="rman"><div class="evh">Man cave · '+manDone(d.man)+' z '+manDaily().length+
         (d.man.r ? ' · samopoczucie '+d.man.r+'/5 ('+MAN_RATE[d.man.r-1]+')' : '')+'</div>'+
         (names.length ? '<div class="cm">'+esc(names.join(", "))+'</div>' : '')+
         (n ? '<div class="cm"><b>Badanie krwi:</b> testosteron całkowity '+fnum(n)+' nmol/l'+(f!=null ? ', wolny ≈ '+fnum(f,2)+' nmol/l' : '')+
@@ -1811,7 +1978,7 @@ function csvText(from, to, skipZero){
     d.events.filter(evHas).forEach(e=>rows.push([date, e.t||"", "sytuacja", evEmoText(e), "", "", "",
       e.sit.trim(), e.th.trim(), bodyText(e.body), e.beh.trim()]));
     if (manHas(d.man)) rows.push([date,"","man cave","","","","","","","","",
-      MAN.filter(x=>d.man.c.includes(x[0])).map(x=>x[2]).join(", "), d.man.r||"", labNmol(d.man.lab) ? fnum(labNmol(d.man.lab),2) : ""]);
+      manAll().filter(x=>d.man.c.includes(x[0])).map(x=>x[2]).join(", "), d.man.r||"", labNmol(d.man.lab) ? fnum(labNmol(d.man.lab),2) : ""]);
   }
   const W = rows[0].length;
   return { text:"\ufeff"+rows.map(r=>r.concat(Array(W-r.length).fill("")).map(q).join(";")).join("\r\n")+"\r\n", rows:rows.length-1 };
@@ -1850,7 +2017,12 @@ function saveFile(name, mime, text, kind){
 }
 
 /* ---------- Kopia zapasowa ---------- */
-function collectDump(){ const dump = {}; dayKeys().forEach(k=>{ dump[k] = lsGet(k); }); return dump; }
+const CFG_KEYS = ["app:uid","app:manCfg","app:changes"];      // ustawienia użytkownika idą do kopii razem z dniami
+function collectDump(){
+  const dump = {}; dayKeys().forEach(k=>{ dump[k] = lsGet(k); });
+  CFG_KEYS.forEach(k=>{ const v = lsGet(k); if (v!=null) dump[k] = v; });
+  return dump;
+}
 $("backupBtn").onclick = ()=>{
   flushSave();
   saveFile("dziennik-emocji-"+todayISO()+".json", "application/json", JSON.stringify(collectDump(),null,1), "backup");
@@ -1861,6 +2033,8 @@ function importDump(text){
     const dump = JSON.parse(text); let n = 0;
     for (const k of Object.keys(dump))
       if (/^emo:\d{4}-\d\d-\d\d$/.test(k) && dump[k] && typeof dump[k]==="object"){ lsSet(k, normalize(dump[k])); n++; }
+      else if (CFG_KEYS.includes(k) && dump[k]!=null) lsSet(k, dump[k]);
+    cfgCache = null; chgCache = null;
     load(current); renderPanel();
     $("saved").className = ""; $("saved").textContent = "kopia wczytana ("+n+" dni)";
   }catch(err){
@@ -1923,6 +2097,7 @@ function needsAttention(s){
 }
 function kv(rows){ return rows.filter(r=>r).map(([k,v])=>"<dt>"+esc(k)+"</dt><dd>"+esc(v)+"</dd>").join(""); }
 function renderPanel(){
+  renderSettings();
   const s = updStatus();
   $("gearDot").hidden = !needsAttention(s);
   $("tabPanel").setAttribute("aria-label", "Panel sterowania"+(needsAttention(s) ? " – wymaga uwagi" : ""));
@@ -2030,6 +2205,7 @@ applyTheme(false);
 load(todayISO());
 renderPanel();
 headerH();
+setTimeout(askChanges, 700);      // nowe zmiany od użytkowników: zapytaj
 </script>
 </body>
 </html>
