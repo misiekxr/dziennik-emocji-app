@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2027-01-01 23:59|bfa21615f9a0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GbhlqBWZbZ84nWh92+HWu07M1qPfzjPNPHL0exE2dhA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2027-01-02 00:36|ac0cdec5c44f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+nRb4FVq+HGwcfmjZQNHtLFBfgH6+6CsMxirJP/eFKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -619,6 +619,7 @@
     <div class="group">
       <button class="lrow" type="button" id="setMan"><span class="ic" aria-hidden="true">⚡</span><span class="lt"><b>Moja lista Man cave</b><small id="setManS"></small></span><span class="chev" aria-hidden="true"></span></button>
       <button class="lrow" type="button" id="setBel"><span class="ic" aria-hidden="true">🧠</span><span class="lt"><b>Moje przekonania i kontry</b><small id="setBelS"></small></span><span class="chev" aria-hidden="true"></span></button>
+      <button class="lrow onlyApp" type="button" id="setGar"><span class="ic" aria-hidden="true">⌚</span><span class="lt"><b>Zegarek Garmin</b><small id="setGarS"></small></span><span class="chev" aria-hidden="true"></span></button>
       <button class="lrow" type="button" id="setVal"><span class="ic" aria-hidden="true">🧭</span><span class="lt"><b>Moje wartości</b><small id="setValS"></small></span><span class="chev" aria-hidden="true"></span></button>
     </div>
     <p class="note">Ustawienia są tylko Twoje: zostają na tym urządzeniu i w kopii zapasowej.</p>
@@ -1099,7 +1100,7 @@ const REPORT_CSS = `.rep{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#2
 let current, data = newDay(), saveTimer = null;
 const $ = id => document.getElementById(id);
 
-function newDay(){ return {ratings:{}, rauto:{}, comments:{}, customs:[], events:[], man:{c:[], r:null, lab:null}}; }
+function newDay(){ return {ratings:{}, rauto:{}, comments:{}, customs:[], events:[], man:{c:[], r:null, lab:null, t:{}}}; }
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayISO(){return iso(new Date())}
 function parseISO(s){const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
@@ -1142,9 +1143,12 @@ function normalize(d){
   /* Man cave (od v1.9): odhaczone nawyki, ocena 1-5, wynik badania krwi; starsze dni dostają pusty */
   const m = d.man && typeof d.man==="object" ? d.man : {}, L = m.lab && typeof m.lab==="object" ? m.lab : {};
   const pos = v => (Number(v) > 0 ? Number(v) : null);
+  /* od v1.15 t: {id: czas ostatniej zmiany w s} - telefon i zegarek Garmin scalają odhaczenia według późniejszej zmiany */
+  const T = m.t && typeof m.t==="object" ? m.t : {}, t = {};
+  Object.keys(T).forEach(k=>{ if (/^[a-z0-9_]{2,24}$/.test(k) && Number.isFinite(T[k]) && T[k] > 0) t[k] = Math.floor(T[k]); });
   d.man = { c: strs(m.c).filter(id=>/^[a-z0-9_]{2,24}$/.test(id)), r: [1,2,3,4,5].includes(m.r) ? m.r : null,
     lab: pos(L.tt) ? {tt:pos(L.tt), u:["nmol","ngml","ngdl"].includes(L.u) ? L.u : "nmol", shbg:pos(L.shbg), alb:pos(L.alb),
-      au:L.au==="gdl" ? "gdl" : "gl", std:!!L.std} : null };
+      au:L.au==="gdl" ? "gdl" : "gl", std:!!L.std} : null, t };
   return d;
 }
 /* od v1.14 wpis może mieć krok „Myśl” (bel: przekonanie, wiara w % przed i po, odpowiedzi na 4 pytania)
@@ -2022,7 +2026,7 @@ $("picker").onchange = e => { if(e.target.value) load(e.target.value); };
 $("addCustom").onclick = ()=>{ data.customs.push({n:"",v:null,c:""}); render(); queueSave(); const l = $("customList").querySelectorAll("input[type=text]"); if (l.length) l[l.length-1].focus(); };
 $("clearBtn").onclick = ()=>{
   if(!confirm("Wyczyścić wszystkie oceny, komentarze, sytuacje i Man cave z tego dnia?")) return;
-  data = newDay(); render(); queueSave(); toast("Dzień wyczyszczony");
+  data = newDay(); render(); queueSave(); garminPush(); toast("Dzień wyczyszczony");
 };
 window.addEventListener("pagehide", flushSave);
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushSave(); });
@@ -2059,7 +2063,7 @@ function manCfg(){
   if (ch && typeof ch==="object"){ if (ch.zimny===false && !cfgCache.off.includes("zimny")) cfgCache.off.push("zimny"); saveManCfg(); lsDel("app:changes"); lsDel("app:uid"); }
   return cfgCache;
 }
-function saveManCfg(){ lsSet("app:manCfg", cfgCache); }
+function saveManCfg(){ lsSet("app:manCfg", cfgCache); garminPush(); }
 function ownItem(o){ return [o.id, "⭐", o.n, o.d]; }
 /* wszystkie nawyki (stałe i własne) oraz lista tego użytkownika (bez wyłączonych) */
 function manAll(){
@@ -2124,7 +2128,8 @@ $("manList").onclick = e=>{
   const b = e.target.closest(".mi"); if (!b) return;
   const id = b.dataset.id, c = data.man.c;
   data.man.c = c.includes(id) ? c.filter(x=>x!==id) : c.concat(id);
-  queueSave(); renderMan();
+  data.man.t[id] = Math.floor(Date.now()/1000);
+  queueSave(); renderMan(); garminPush();
 };
 $("manRate").onclick = e=>{
   const b = e.target.closest("button"); if (!b) return;
@@ -2145,6 +2150,7 @@ function renderSettings(){
   $("setBelS").textContent = bl.length+" "+plural(bl.length,"przekonanie","przekonania","przekonań")+" · "+nk+" "+plural(nk,"kontra","kontry","kontr");
   const v = valGet().trim().replace(/\s+/g," ");
   $("setValS").textContent = v ? (v.length>60 ? v.slice(0,60)+"…" : v) : "nie wpisano";
+  $("setGarS").textContent = garminStatusText();
 }
 function switchEl(id, on, label, onSet){
   const sw = document.createElement("input"); sw.type = "checkbox"; sw.className = "sw"; sw.id = id; sw.setAttribute("role","switch");
@@ -2562,6 +2568,85 @@ function saveFile(name, mime, text, kind){
   saveDone(true);
 }
 
+/* ---------- Man cave na zegarku Garmin (v1.15, tylko aplikacja Android) ----------
+   Telefon wysyła listę na dziś (kolejność i nazwy z „Moja lista Man cave”, bez nawyku raz w miesiącu) i stan odhaczeń
+   z czasem zmiany (man.t); zegarek odsyła odhaczenia [dzień, id, 1/0, czas w s]. Wygrywa późniejsza zmiana.
+   Kod aplikacji na zegarek: folder garmin/ repo. */
+const MAN_W = {spacer:"Spacer 15 min", nauka:"Nauka 15 min", omega:"Omega-3", witd:"Witamina D", mgzn:"Magnez + cynk",
+  cwicz:"Ćwiczenia 15 min", tech:"Technika 30 min", medyt:"Medytacja 20 min", sen:"Stałe pory snu", alko:"Bez alkoholu",
+  napar:"Napar", zimny:"Zimny prysznic"};        // krótkie nazwy na mały ekran; własne nawyki idą pod swoją nazwą
+function hasGarmin(){ return !!(window.Android && Android.garminPush); }
+function garminPayload(){
+  const day = todayISO(), d = dayData(day);
+  const items = manDaily().map(x=>[x[0], String(MAN_W[x[0]] || x[2]).slice(0,40)]), st = {};
+  items.forEach(([id])=>{ st[id] = [d.man.c.includes(id) ? 1 : 0, d.man.t[id] || 0]; });
+  return {day, items, st};
+}
+/* wysyłka po chwili (kilka zmian pod rząd = jedna wiadomość); now = od razu */
+function garminPush(now){
+  if (!hasGarmin()) return;
+  clearTimeout(garminPush.tm);
+  garminPush.tm = setTimeout(()=>{ try{ Android.garminPush(JSON.stringify(garminPayload())); }catch(e){} }, now ? 0 : 700);
+}
+/* odhaczenia z zegarka: tylko znane nawyki, nie z przyszłości, nowsze niż ostatnia zmiana w telefonie */
+function garminApply(list){
+  if (!Array.isArray(list)) return 0;
+  const known = new Set(manAll().map(x=>x[0])), today = todayISO(), byDay = {};
+  list.forEach(e=>{
+    if (!Array.isArray(e) || e.length < 4) return;
+    const day = e[0], id = e[1], at = Math.floor(Number(e[3]));
+    if (typeof day!=="string" || !/^\d{4}-\d\d-\d\d$/.test(day) || day > today || !known.has(id) || !(at > 0)) return;
+    (byDay[day] = byDay[day] || []).push([id, !!e[2], at]);
+  });
+  let n = 0;
+  Object.keys(byDay).forEach(day=>{
+    const d = dayData(day); let ch = 0;
+    byDay[day].sort((a,b)=>a[2]-b[2]).forEach(([id, on, at])=>{
+      if (at <= (d.man.t[id] || 0)) return;
+      d.man.t[id] = at; ch++;
+      const has = d.man.c.includes(id);
+      if (on && !has) d.man.c.push(id); else if (!on && has) d.man.c = d.man.c.filter(x=>x!==id);
+    });
+    if (!ch) return;
+    n += ch;
+    if (day===current){ queueSave(); if (tab==="man") renderMan(); }
+    else if (hasContent(d)){ d.updated = new Date().toISOString(); lsSet("emo:"+day, Object.assign({}, d, {events: d.events.filter(evHas)})); }
+    else lsDel("emo:"+day);
+  });
+  return n;
+}
+function garminPull(){
+  if (!(window.Android && Android.garminTake)) return 0;
+  let l = []; try{ l = JSON.parse(Android.garminTake() || "[]"); }catch(e){}
+  const n = garminApply(l);
+  if (n) garminPush();              // zegarek dostaje stan po scaleniu
+  return n;
+}
+window.onGarmin = ()=>{ garminPull(); if (tab==="panel") renderSettings(); };      // wywołanie z Javy: są nowe odhaczenia
+function garminStatus(){
+  if (!(window.Android && Android.garminStatus)) return null;
+  try{ return JSON.parse(Android.garminStatus()); }catch(e){ return null; }
+}
+function garminStatusText(){
+  if (!hasGarmin()) return "zaktualizuj aplikację do wersji 1.15";
+  const s = garminStatus();
+  if (!s) return "brak danych o połączeniu";
+  if (s.st==="nogcm") return "zainstaluj Garmin Connect i sparuj zegarek";
+  if (s.st==="err") return "błąd połączenia z Garmin Connect"+(s.err ? ": "+String(s.err).slice(0,60) : "");
+  if (s.st!=="ready") return "łączenie z Garmin Connect…";
+  const dev = Array.isArray(s.dev) ? s.dev : [];
+  if (!dev.length) return "brak sparowanego zegarka w Garmin Connect";
+  const d = dev.map(x=>String(x.n||"zegarek")+(x.a==="nie" ? " – brak aplikacji Man cave" : x.c ? "" : " (poza zasięgiem)")).join(", ");
+  return d+(s.last ? " · z zegarka "+fmtWhen(s.last) : s.sent ? " · wysłano "+fmtWhen(s.sent) : "");
+}
+$("setGar").onclick = ()=>{
+  flushSave(); garminPull(); garminPush(true);
+  toast(hasGarmin() ? "Wysyłam listę na zegarek" : "Zegarek działa od wersji 1.15 aplikacji");
+  setTimeout(renderSettings, 2500);
+};
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ garminPull(); garminPush(); } });
+function garminStart(){ garminPull(); garminPush(); }
+
 /* ---------- Kopia zapasowa ---------- */
 const CFG_KEYS = ["app:manCfg","app:beliefs","app:values"];      // ustawienia użytkownika idą do kopii razem z dniami
 function collectDump(){
@@ -2581,7 +2666,7 @@ function importDump(text){
       if (/^emo:\d{4}-\d\d-\d\d$/.test(k) && dump[k] && typeof dump[k]==="object"){ lsSet(k, normalize(dump[k])); n++; }
       else if ((CFG_KEYS.includes(k) || k==="app:changes") && dump[k]!=null) lsSet(k, dump[k]);      // app:changes: kopia z v1.12
     cfgCache = null; belCache = null; belStatsCache = null;
-    load(current); renderPanel();
+    load(current); renderPanel(); garminPush();
     $("saved").className = ""; $("saved").textContent = "kopia wczytana ("+n+" dni)";
   }catch(err){
     $("saved").className = "warn"; $("saved").textContent = "plik nie do odczytu";
@@ -2749,6 +2834,7 @@ $("ref").innerHTML = EMOTIONS.map(infoCard).join("");
 
 applyTheme(false);
 load(todayISO());
+garminStart();
 renderPanel();
 headerH();
 </script>
