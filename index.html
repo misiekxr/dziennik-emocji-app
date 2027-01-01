@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2027-01-01 13:43|3099bae2276b">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YbLcGgL2+lnYyQV5whxAz/L4BTicdtgkxCC6+Mf1Vzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2027-01-01 14:43|8f97134f1837">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tvrSCB+3yEEu4q00mn6j2UcuLjhg7tT+5/esksldmR0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -397,13 +397,6 @@
   .sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   label.lrow{cursor:pointer}
   .lrow .del{flex:0 0 auto;border:0;background:none;color:var(--danger);font:inherit;font-size:.86rem;font-weight:600;padding:10px 4px;cursor:pointer}
-  .chg{background:var(--surface);border-radius:14px;padding:14px 16px 6px;margin-bottom:10px}
-  .chg h3{margin:0 0 2px;font-size:1.02rem;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .chg .meta{font-size:.78rem;color:var(--muted);margin:0 0 8px}
-  .chg p{margin:0 0 10px;font-size:.9rem}
-  .chg label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-top:1px solid var(--sep);
-    font-weight:600;font-size:.92rem;cursor:pointer}
-  .newb{font-size:.7rem;font-weight:700;color:#FFFFFF;background:#0066CC;border-radius:999px;padding:2px 8px}
   .sheet .field:first-child{margin-top:0}
 
   @media (prefers-reduced-motion:reduce){ .sheet,.sh-in,.toast{transition:none !important} }
@@ -537,7 +530,6 @@
     <h2 style="margin-top:14px">Ustawienia</h2>
     <div class="group">
       <button class="lrow" type="button" id="setMan"><span class="ic" aria-hidden="true">⚡</span><span class="lt"><b>Moja lista Man cave</b><small id="setManS"></small></span><span class="chev" aria-hidden="true"></span></button>
-      <button class="lrow" type="button" id="setChg"><span class="ic" aria-hidden="true">🧩</span><span class="lt"><b>Zmiany od użytkowników</b><small id="setChgS"></small></span><span class="chev" aria-hidden="true"></span></button>
     </div>
     <p class="note">Ustawienia są tylko Twoje: zostają na tym urządzeniu i w kopii zapasowej.</p>
 
@@ -701,16 +693,6 @@
         <input type="text" class="field" id="ownD" placeholder="Dopisek pod nazwą (nieobowiązkowo)" maxlength="80" autocomplete="off">
         <button class="btn main wide" id="ownAdd" type="button" style="margin-top:12px">Dodaj do listy</button>
       </div>
-    </div>
-  </div>
-</div>
-
-<div class="sheet" id="chgSheet" role="dialog" aria-modal="true" aria-labelledby="chgT" hidden>
-  <div class="sh-in">
-    <div class="sh-bar"><span></span><div class="sh-t" id="chgT">Zmiany od użytkowników</div><button class="sh-x r" id="chgClose" type="button">Gotowe</button></div>
-    <div class="sh-body">
-      <p class="fs-s" style="margin-top:8px" id="chgS"></p>
-      <div id="chgList"></div>
     </div>
   </div>
 </div>
@@ -1074,8 +1056,7 @@ function hideSheet(id){
   if (!sheetStack.length) document.body.classList.remove("modal");
   if (id==="flow") flowClosed();
   if (id==="daySheet") renderHome();
-  if (id==="chgSheet") chgClosed();
-  if (id==="manSheet" || id==="chgSheet"){ renderSettings(); if (tab==="man") renderMan(); }
+  if (id==="manSheet"){ renderSettings(); if (tab==="man") renderMan(); }
   if (s && s.opener && document.contains(s.opener)){ try{ s.opener.focus({preventScroll:true}); }catch(e){} }
 }
 window.addEventListener("popstate", ()=>{ const top = sheetStack[sheetStack.length-1]; if (top) hideSheet(top.id); });
@@ -1551,42 +1532,28 @@ const MAN = [
   ["medyt","🧘","20 min medytacji",""],
   ["sen","🌙","Stałe pory snu",""],
   ["alko","🚫","Bez alkoholu",""],
-  ["napar","🍵","Napar","imbir, cynamon, cytryna, miód"]
+  ["napar","🍵","Napar","imbir, cynamon, cytryna, miód"],
+  ["zimny","🚿","Zimny prysznic","męskie działanie poza komfortem"]
 ];
-/* ---------- Ustawienia użytkownika: własna lista Man cave i zmiany od użytkowników ----------
-   Wszystko w localStorage tego urządzenia (app:uid, app:manCfg, app:changes) i w kopii zapasowej.
-   Zmiana zaproponowana przez użytkownika = wpis w CHANGES (id nie zmieniać, t = nazwa, opis = co zmienia);
-   u autora (by = jego app:uid) włączona od razu, pozostali dostają pytanie „Nowe w aplikacji”. by:null = autor aplikacji. */
-const CHANGES = [
-  {id:"zimny", v:"1.12", by:null, t:"Zimny prysznic w Man cave",
-   opis:"Dodaje do codziennej listy Man cave nawyk „Zimny prysznic” z dopiskiem „męskie działanie poza komfortem”. Po wyłączeniu znika z listy i z licznika; dni, w których był odhaczony, zostają w historii.",
-   man:["zimny","🚿","Zimny prysznic","męskie działanie poza komfortem"]}
-];
-function myUid(){
-  let u = lsGet("app:uid");
-  if (typeof u!=="string" || !/^[a-z0-9]{6,16}$/.test(u)){ u = (Math.random().toString(36).slice(2)+"000000").slice(0,10); lsSet("app:uid", u); }
-  return u;
-}
-let cfgCache = null, chgCache = null;
+/* ---------- Ustawienia użytkownika: własna lista Man cave ----------
+   localStorage tego urządzenia (app:manCfg: off = wyłączone id, own = własne nawyki u_…), także w kopii zapasowej. */
+let cfgCache = null;
 function manCfg(){
   if (cfgCache) return cfgCache;
   const c = lsGet("app:manCfg") || {};
   cfgCache = {off: Array.isArray(c.off) ? c.off.filter(x=>typeof x==="string") : [],
     own: Array.isArray(c.own) ? c.own.filter(o=>o && /^u_[a-z0-9]{3,16}$/.test(o.id) && typeof o.n==="string" && o.n.trim())
       .map(o=>({id:o.id, n:o.n.trim().slice(0,60), d:String(o.d||"").trim().slice(0,80)})) : []};
+  /* v1.12 pytała o zimny prysznic („Zmiany od użytkowników”): odmowa = nawyk wyłączony na liście */
+  const ch = lsGet("app:changes");
+  if (ch && typeof ch==="object"){ if (ch.zimny===false && !cfgCache.off.includes("zimny")) cfgCache.off.push("zimny"); saveManCfg(); lsDel("app:changes"); lsDel("app:uid"); }
   return cfgCache;
 }
 function saveManCfg(){ lsSet("app:manCfg", cfgCache); }
-function chgState(){ if (!chgCache){ const v = lsGet("app:changes"); chgCache = v && typeof v==="object" && !Array.isArray(v) ? v : {}; } return chgCache; }
-function chgMine(c){ return !!c.by && c.by===myUid(); }
-function changeOn(c){ const st = chgState(); return c.id in st ? !!st[c.id] : chgMine(c); }
-function changesPending(){ const st = chgState(); return CHANGES.filter(c=>!(c.id in st) && !chgMine(c)); }
-function setChange(c, on){ chgState()[c.id] = !!on; lsSet("app:changes", chgCache); }
 function ownItem(o){ return [o.id, "⭐", o.n, o.d]; }
-/* wszystkie znane nawyki (do raportów) i lista tego użytkownika (włączone zmiany, własne, bez wyłączonych) */
-function manAll(){ return MAN.concat(CHANGES.filter(c=>c.man).map(c=>c.man), manCfg().own.map(ownItem)); }
-function manOffered(){ return MAN.concat(CHANGES.filter(c=>c.man && changeOn(c)).map(c=>c.man), manCfg().own.map(ownItem)); }
-function manItems(){ const off = manCfg().off; return manOffered().filter(x=>!off.includes(x[0])); }
+/* wszystkie nawyki (stałe i własne) oraz lista tego użytkownika (bez wyłączonych) */
+function manAll(){ return MAN.concat(manCfg().own.map(ownItem)); }
+function manItems(){ const off = manCfg().off; return manAll().filter(x=>!off.includes(x[0])); }
 function manDaily(){ return manItems().filter(x=>!x[4]); }
 const MAN_RATE = ["słabo","poniżej normy","w normie","mocno","pełna moc"];
 const C_RATE = "#C08A2C", C_HAB = "#3598BF", C_LAB = "#EC5A57", C_SURF = "#121A2B";
@@ -1657,10 +1624,8 @@ $("manRng").onclick = e=>{
 };
 /* ustawienia: lista Man cave */
 function renderSettings(){
-  const cfg = manCfg(), offered = manOffered();
-  $("setManS").textContent = "włączone "+manItems().length+" z "+offered.length+(cfg.own.length ? " · własne: "+cfg.own.length : "");
-  const on = CHANGES.filter(changeOn).length, pend = changesPending().length;
-  $("setChgS").textContent = CHANGES.length+" "+plural(CHANGES.length,"zmiana","zmiany","zmian")+" · włączone u Ciebie: "+on+(pend ? " · nowe: "+pend : "");
+  const cfg = manCfg();
+  $("setManS").textContent = "włączone "+manItems().length+" z "+manAll().length+(cfg.own.length ? " · własne: "+cfg.own.length : "");
 }
 function switchEl(id, on, label, onSet){
   const sw = document.createElement("input"); sw.type = "checkbox"; sw.className = "sw"; sw.id = id; sw.setAttribute("role","switch");
@@ -1668,11 +1633,11 @@ function switchEl(id, on, label, onSet){
   return sw;
 }
 function renderManCfg(){
-  const cfg = manCfg(), box = $("manCfgList"), chg = CHANGES.filter(c=>c.man).map(c=>c.man[0]); box.innerHTML = "";
-  manOffered().forEach(x=>{
+  const cfg = manCfg(), box = $("manCfgList"); box.innerHTML = "";
+  manAll().forEach(x=>{
     const own = x[0].startsWith("u_"), sid = "sw_"+x[0];
     const l = document.createElement("label"); l.className = "lrow"; l.htmlFor = sid;
-    const sub = [x[3], x[4] && !x[3] ? "raz w miesiącu" : "", own ? "własny" : "", chg.includes(x[0]) ? "zmiana od użytkownika" : ""].filter(Boolean).join(" · ");
+    const sub = [x[3], x[4] && !x[3] ? "raz w miesiącu" : "", own ? "własny" : ""].filter(Boolean).join(" · ");
     l.innerHTML = '<span class="ic" aria-hidden="true">'+x[1]+'</span><span class="lt"><b>'+esc(x[2])+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>';
     if (own){
       const d = document.createElement("button"); d.type = "button"; d.className = "del"; d.textContent = "Usuń"; d.setAttribute("aria-label", "Usuń: "+x[2]);
@@ -1701,37 +1666,6 @@ $("ownAdd").onclick = addOwn;
 $("manEdit").onclick = ()=>openManCfg($("manEdit"));
 $("setMan").onclick = ()=>openManCfg($("setMan"));
 $("manSheetClose").onclick = ()=>closeSheet("manSheet");
-/* ustawienia: zmiany od użytkowników; nowe pokazują się same (pytanie), każdy włącza je u siebie */
-let chgShown = [];
-function renderChanges(list){
-  const box = $("chgList"); box.innerHTML = "";
-  if (!list.length){ box.innerHTML = '<p class="empty">Na razie nie ma zmian do włączenia.</p>'; return; }
-  const pend = changesPending().map(c=>c.id);
-  list.slice().reverse().forEach(c=>{
-    const d = document.createElement("div"); d.className = "chg";
-    const who = chgMine(c) ? "Ty" : c.by ? "inny użytkownik" : "autor aplikacji";
-    d.innerHTML = '<h3>'+esc(c.t)+(pend.includes(c.id) ? '<span class="newb">Nowe</span>' : '')+'</h3>'+
-      '<p class="meta">Zaproponował: '+who+' · wersja '+esc(c.v)+'</p><p>'+esc(c.opis)+'</p>';
-    const l = document.createElement("label"); l.htmlFor = "chg_"+c.id; l.innerHTML = '<span>Włączone u mnie</span>';
-    l.appendChild(switchEl("chg_"+c.id, changeOn(c), "Włączone u mnie: "+c.t, on=>{
-      setChange(c, on); if (tab==="man") renderMan(); renderSettings(); toast((on ? "Włączone: " : "Wyłączone: ")+c.t);
-    }));
-    d.appendChild(l); box.appendChild(d);
-  });
-}
-function openChanges(auto, opener){
-  chgShown = auto ? changesPending() : [];
-  $("chgT").textContent = auto ? "Nowe w aplikacji" : "Zmiany od użytkowników";
-  $("chgS").textContent = auto
-    ? "Ktoś zaproponował zmianę w aplikacji. Każdy włącza ją u siebie osobno: zdecyduj, czy chcesz ją mieć. Później zmienisz to w „Panel → Ustawienia”."
-    : "Zmiany zaproponowane przez użytkowników. Każdy włącza je u siebie osobno; Twoje własne propozycje są u Ciebie włączone od razu.";
-  renderChanges(auto ? chgShown : CHANGES); openSheet("chgSheet", opener);
-}
-function chgClosed(){ chgShown.forEach(c=>{ if (!(c.id in chgState())) setChange(c, false); }); chgShown = []; }
-function askChanges(){ if (changesPending().length && dayKeys().length && !sheetStack.length && $("hist").hidden) openChanges(true); }
-$("setChg").onclick = ()=>openChanges(false, $("setChg"));
-$("chgClose").onclick = ()=>closeSheet("chgSheet");
-
 /* wynik badania krwi */
 function fillLab(){
   const l = data.man.lab;
@@ -2017,7 +1951,7 @@ function saveFile(name, mime, text, kind){
 }
 
 /* ---------- Kopia zapasowa ---------- */
-const CFG_KEYS = ["app:uid","app:manCfg","app:changes"];      // ustawienia użytkownika idą do kopii razem z dniami
+const CFG_KEYS = ["app:manCfg"];      // ustawienia użytkownika idą do kopii razem z dniami
 function collectDump(){
   const dump = {}; dayKeys().forEach(k=>{ dump[k] = lsGet(k); });
   CFG_KEYS.forEach(k=>{ const v = lsGet(k); if (v!=null) dump[k] = v; });
@@ -2033,8 +1967,8 @@ function importDump(text){
     const dump = JSON.parse(text); let n = 0;
     for (const k of Object.keys(dump))
       if (/^emo:\d{4}-\d\d-\d\d$/.test(k) && dump[k] && typeof dump[k]==="object"){ lsSet(k, normalize(dump[k])); n++; }
-      else if (CFG_KEYS.includes(k) && dump[k]!=null) lsSet(k, dump[k]);
-    cfgCache = null; chgCache = null;
+      else if ((CFG_KEYS.includes(k) || k==="app:changes") && dump[k]!=null) lsSet(k, dump[k]);      // app:changes: kopia z v1.12
+    cfgCache = null;
     load(current); renderPanel();
     $("saved").className = ""; $("saved").textContent = "kopia wczytana ("+n+" dni)";
   }catch(err){
@@ -2205,7 +2139,6 @@ applyTheme(false);
 load(todayISO());
 renderPanel();
 headerH();
-setTimeout(askChanges, 700);      // nowe zmiany od użytkowników: zapytaj
 </script>
 </body>
 </html>
