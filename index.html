@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2027-01-02 17:28|4908c2e426a3">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mSETDaEQBo+SOOXF7vtM1XJ8VWgHyltWJZnmASFbK/U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2027-01-02 17:39|34f68dbb769e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+V2kK0dFAGdaQqd/Fk5TCWT5TTjYZ3+yyyZd9+WmUvg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -2721,7 +2721,9 @@ function garminStatusText(){
   const dev = Array.isArray(s.dev) ? s.dev : [];
   if (!dev.length) return "brak sparowanego zegarka w Garmin Connect";
   const d = dev.map(x=>String(x.n||"zegarek")+(x.a==="nie" ? " – brak aplikacji Man cave" : x.c ? "" : " (poza zasięgiem)")).join(", ");
-  return d+(s.last ? " · z zegarka "+fmtWhen(s.last) : s.sent ? " · wysłano "+fmtWhen(s.sent) : "");
+  /* oba kierunki osobno, żeby było widać, który nie działa; ms = wynik ostatniej wysyłki (SUCCESS albo FAILURE_…) */
+  const bad = s.ms && s.ms!=="SUCCESS" ? " · błąd wysyłki: "+String(s.ms).replace("FAILURE_","").toLowerCase() : "";
+  return d+" · z zegarka: "+(s.last ? fmtWhen(s.last) : "jeszcze nic")+" · na zegarek: "+(s.sent ? fmtWhen(s.sent) : "jeszcze nic")+bad;
 }
 $("setGar").onclick = ()=>{
   flushSave(); garminPull(); garminPush(true);
