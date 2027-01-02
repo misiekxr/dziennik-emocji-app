@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2027-01-02 00:36|ac0cdec5c44f">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+nRb4FVq+HGwcfmjZQNHtLFBfgH6+6CsMxirJP/eFKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2027-01-02 17:28|4908c2e426a3">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mSETDaEQBo+SOOXF7vtM1XJ8VWgHyltWJZnmASFbK/U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -411,6 +411,18 @@
   .bopt{display:block;width:100%;min-height:48px;text-align:left;font:inherit;font-size:.93rem;font-weight:600;color:var(--ink);background:var(--surface);border:0;border-radius:12px;padding:10px 13px;cursor:pointer}
   .bopt small{display:block;color:var(--muted);font-size:.76rem;font-weight:400;margin-top:1px}
   .bopt.new{color:var(--accent-t)}
+  .bopt.on{box-shadow:inset 0 0 0 2px var(--accent);background:var(--tint)}
+  .btabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .btab{display:flex;align-items:center;gap:7px;max-width:100%;min-height:40px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);
+    font:inherit;font-size:.86rem;font-weight:600;padding:6px 12px 6px 6px;cursor:pointer;text-align:left}
+  .btab .bn{flex:0 0 auto;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fill);font-size:.8rem;font-weight:750}
+  .btab .bt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:15em}
+  @media (min-width:600px){ .btab .bt{max-width:32em} }
+  .btab small{flex:0 0 auto;color:var(--muted);font-weight:500;font-size:.76rem}
+  .btab[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--tint)}
+  .btab[aria-pressed="true"] .bn{background:var(--accent);color:#FFFFFF}
+  .btab.add{color:var(--accent-t);padding:6px 14px}
+  .bopts .btn.main{margin:0 0 4px}
   .bhint{font-size:.8rem;color:var(--muted);margin:8px 4px 0}
   .bsel{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;background:var(--tint);border-radius:12px;padding:12px 13px}
   .bsel b{flex:1 1 200px;color:var(--ink);font-size:1rem}
@@ -721,9 +733,10 @@
         <button class="btn danger wide" id="flowDel" type="button" style="margin-top:22px" hidden>Usuń wpis</button>
       </section>
       <section class="fstep" data-s="4" aria-labelledby="belH">
-        <h2 class="fs-t" id="belH">Jakie przekonanie za tym stoi?</h2>
-        <p class="fs-s">Nieobowiązkowe. Za myślą zwykle stoi ogólna zasada. Wybierz ją z listy albo wpisz własną i sprawdź, czy to w 100% prawda.</p>
+        <h2 class="fs-t" id="belH">Jakie przekonania za tym stoją?</h2>
+        <p class="fs-s">Nieobowiązkowe. Za myślą zwykle stoi ogólna zasada, czasem kilka naraz. Zaznacz je na liście albo wpisz własne, potem sprawdź każde po kolei: czy to w 100% prawda.</p>
         <div class="thq" id="belTh" hidden></div>
+        <div class="btabs" id="belTabs" role="group" aria-label="Przekonania w tym wpisie" hidden></div>
         <input type="text" class="field" id="belIn" placeholder="Szukaj albo wpisz, np. muszę być najlepszy" maxlength="120" autocomplete="off" aria-label="Przekonanie: szukaj albo wpisz własne">
         <div class="bopts" id="belOpts"></div>
         <div id="belWork" hidden>
@@ -1131,14 +1144,14 @@ function normalize(d){
   d.events = Array.isArray(d.events) ? d.events.filter(e=>e && typeof e==="object").map(e=>({
     id:String(e.id||Math.random().toString(36).slice(2)), t:String(e.t||""), sit:String(e.sit||""), th:String(e.th||""),
     emo:strs(e.emo), emoV:emoVals(e.emoV), emoX:String(e.emoX||""), body:strs(e.body), beh:String(e.beh||""),
-    bel:belNorm(e.bel), krok:krNorm(e.krok)})) : [];
+    bels:belsNorm(e), krok:krNorm(e.krok)})) : [];
   /* od v1.11 wpis ma nasilenie emocji (emoV); każda emocja z nasileniem jest też na liście emo */
   d.events.forEach(e=>Object.keys(e.emoV).forEach(n=>{ if (!e.emo.includes(n)) e.emo.push(n); }));
   /* rauto: oceny dnia wpisane samoczynnie z wpisów (ręczna zmiana je zdejmuje) */
   const ra = d.rauto && typeof d.rauto==="object" ? d.rauto : {};
   d.rauto = {}; Object.keys(ra).forEach(k=>{ if (ra[k]===true && d.ratings[k]!=null) d.rauto[k] = true; });
   /* v1.3 zapisywała objawy z quizu na poziomie dnia: przenieś je do sytuacji z samym ciałem */
-  if (strs(d.symptoms).length) d.events.unshift({id:"quiz", t:"", sit:"", th:"", emo:[], emoV:{}, emoX:"", body:strs(d.symptoms), beh:"", bel:null, krok:null});
+  if (strs(d.symptoms).length) d.events.unshift({id:"quiz", t:"", sit:"", th:"", emo:[], emoV:{}, emoX:"", body:strs(d.symptoms), beh:"", bels:[], krok:null});
   delete d.symptoms;
   /* Man cave (od v1.9): odhaczone nawyki, ocena 1-5, wynik badania krwi; starsze dni dostają pusty */
   const m = d.man && typeof d.man==="object" ? d.man : {}, L = m.lab && typeof m.lab==="object" ? m.lab : {};
@@ -1151,8 +1164,14 @@ function normalize(d){
       au:L.au==="gdl" ? "gdl" : "gl", std:!!L.std} : null, t };
   return d;
 }
-/* od v1.14 wpis może mieć krok „Myśl” (bel: przekonanie, wiara w % przed i po, odpowiedzi na 4 pytania)
-   i „Jeden krok” (krok: plan jeśli-to albo mały krok z minutnikiem i wynikiem); starsze wpisy mają null */
+/* od v1.14 wpis może mieć krok „Myśl” (przekonanie, wiara w % przed i po, odpowiedzi na 4 pytania)
+   i „Jeden krok” (krok: plan jeśli-to albo mały krok z minutnikiem i wynikiem); starsze wpisy mają null.
+   Od v1.16 przekonań w jednym wpisie może być kilka: bels (lista); wpisy z v1.14-1.15 mają jedno w polu bel. */
+const BEL_MAX = 6;
+function belsNorm(e){
+  const src = Array.isArray(e.bels) ? e.bels : e.bel ? [e.bel] : [];
+  return src.map(belNorm).filter(Boolean).slice(0, BEL_MAX);
+}
 function belNorm(b){
   if (!b || typeof b!=="object") return null;
   const pc = v => (typeof v==="number" && v>=0 && v<=100) ? Math.round(v) : null;
@@ -1168,8 +1187,10 @@ function krNorm(k){
   return o.a.trim() || o.b.trim() ? o : null;
 }
 function belHas(b){ return !!b && !!(b.t.trim() || b.q.some(x=>x.trim())); }
+function belsHas(e){ return e.bels.some(belHas); }
+function belWorked(b){ return b.p0!=null || b.p1!=null || b.q.some(x=>x.trim()); }
 function krHas(k){ return !!k && !!(k.a.trim() || k.b.trim()); }
-function evHas(e){ return !!(e.sit.trim() || e.th.trim() || e.emo.length || e.emoX.trim() || e.body.length || e.beh.trim() || belHas(e.bel) || krHas(e.krok)); }
+function evHas(e){ return !!(e.sit.trim() || e.th.trim() || e.emo.length || e.emoX.trim() || e.body.length || e.beh.trim() || belsHas(e) || krHas(e.krok)); }
 function hasContent(d){
   return manHas(d.man) || d.events.some(evHas) || Object.keys(d.ratings).length>0 || Object.values(d.comments).some(c=>c&&c.trim()) ||
     d.customs.some(c=>(c.n&&c.n.trim()) || c.v!=null || (c.c&&c.c.trim()));
@@ -1221,7 +1242,10 @@ function setTab(t){
 $("tabRate").onclick = ()=>setTab("rate");
 $("tabMan").onclick = ()=>setTab("man");
 $("tabPanel").onclick = ()=>setTab("panel");
-window.addEventListener("resize", ()=>{ headerH(); if (isOpen("flow")) goStep(flowStep); });
+/* otwarcie klawiatury na Androidzie zmienia wysokość okna: przerysowanie kroku kasowało pole z fokusem i klawiatura znikała,
+   dlatego krok przerysowujemy tylko przy przejściu między układem wąskim a szerokim */
+let wasWide = wide();
+window.addEventListener("resize", ()=>{ headerH(); const w = wide(); if (w===wasWide) return; wasWide = w; if (isOpen("flow")) goStep(flowStep); });
 
 /* ---------- Arkusze (wpis, oceny dnia, poradnik) ----------
    Otwarcie dopisuje krok w historii, więc „wstecz” w Androidzie i w przeglądarce zamyka arkusz zamiast aplikacji. */
@@ -1324,7 +1348,7 @@ $("introOk").onclick = ()=>{ try{ localStorage.setItem("app:intro","1"); }catch(
    przy pierwszej treści (z godziną) i zapisuje się sam; zamknięcie w połowie zostawia go „do rozpisania”. */
 let act = null, actFresh = true, flowStep = 1, bodyMapEl = null;
 const emoOpen = {};          // opisy rozwinięte lub zwinięte ręcznie: "f:Smutek" (wpis), "d:Smutek" (oceny dnia)
-function newEvent(){ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:"", sit:"", th:"", emo:[], emoV:{}, emoX:"", body:[], beh:"", bel:null, krok:null}; }
+function newEvent(){ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:"", sit:"", th:"", emo:[], emoV:{}, emoX:"", body:[], beh:"", bels:[], krok:null}; }
 function wide(){ return matchMedia("(min-width:1000px)").matches; }
 function pruneEvents(){ data.events = data.events.filter(e=>evHas(e) || e===act); }
 function syncAct(){
@@ -1345,7 +1369,7 @@ function syncDayRatings(names){
   });
 }
 const DONE = 6;
-function resetFlowView(){ Object.keys(emoOpen).forEach(k=>{ if (k.startsWith("f:")) delete emoOpen[k]; }); belPicking = false; krView = ""; renderBodyBox(); renderEmos(); fillStep3(); }
+function resetFlowView(){ Object.keys(emoOpen).forEach(k=>{ if (k.startsWith("f:")) delete emoOpen[k]; }); belPicking = false; belCur = 0; krView = ""; renderBodyBox(); renderEmos(); fillStep3(); }
 function openFlow(e, step, opener){
   flushSave(); act = e || newEvent(); actFresh = !e;
   resetFlowView();
@@ -1387,7 +1411,7 @@ function paintFlow(){
     next.textContent = w ? "Dalej: sytuacja" : k ? "Dalej · "+k+" "+plural(k,"pasująca emocja","pasujące emocje","pasujących emocji") : "Dalej";
   } else if (n===2) next.textContent = "Dalej: sytuacja";
   else if (n===3) next.textContent = !has ? "Zamknij" : "Dalej: myśl";
-  else if (n===4) next.textContent = belHas(act.bel) ? "Dalej: jeden krok" : "Pomiń";
+  else if (n===4) next.textContent = belsHas(act) ? "Dalej: jeden krok" : "Pomiń";
   else if (n===5) next.textContent = !has ? "Zamknij" : actFresh ? "Zapisz wpis" : "Gotowe";
   else next.textContent = "Gotowe";
   $("flowDel").hidden = !(n===3 && has && !actFresh);
@@ -1415,7 +1439,7 @@ $("flowClose").onclick = ()=>{
 $("flowDel").onclick = ()=>{
   if (!confirm("Usunąć ten wpis?")) return;
   const names = Object.keys(act.emoV);
-  data.events = data.events.filter(x=>x!==act); act.body = []; act.emo = []; act.emoV = {}; act.sit = act.th = act.beh = act.emoX = ""; act.bel = act.krok = null;
+  data.events = data.events.filter(x=>x!==act); act.body = []; act.emo = []; act.emoV = {}; act.sit = act.th = act.beh = act.emoX = ""; act.bels = []; act.krok = null;
   syncDayRatings(names); queueSave(); closeSheet("flow"); toast("Wpis usunięty");
 };
 
@@ -1532,8 +1556,9 @@ function fillDone(){
   const best = em.slice().sort((a,b)=>(act.emoV[b]||0)-(act.emoV[a]||0))[0] || (matchEmotions(act.body)[0] || {}).n;
   $("doneT").textContent = "Wpis"+(act.t ? " z "+act.t : "")+" zapisany";
   $("doneS").textContent = (evEmoText(act, true) || bodyText(act.body))+(evDone(act) ? "" : " · Sytuację możesz dopisać później, wpis ma znacznik „do rozpisania”.");
-  const k = act.krok, b = act.bel, dk = $("doneK"), parts = [];
-  if (b && b.p0!=null && b.p1!=null) parts.push("Przekonanie: wiara "+b.p0+"% → "+b.p1+"%.");
+  const k = act.krok, bp = act.bels.filter(b=>b.p0!=null && b.p1!=null), dk = $("doneK"), parts = [];
+  if (bp.length===1 && act.bels.length===1) parts.push("Przekonanie: wiara "+bp[0].p0+"% → "+bp[0].p1+"%.");
+  else if (bp.length) parts.push("Przekonania: "+bp.map(b=>"„"+b.t.trim()+"” "+b.p0+"% → "+b.p1+"%").join(", ")+".");
   if (krHas(k)) parts.push(k.typ==="plan" ? "Plan: jeśli "+k.a.trim()+", to "+k.b.trim()+"."
     : krRunning(act) ? "Krok w toku: „"+k.a.trim()+"”. Minutnik jest na ekranie „Dziś”." : "Krok: „"+k.a.trim()+"”.");
   dk.hidden = !parts.length; dk.textContent = parts.join(" ");
@@ -1578,7 +1603,7 @@ const BQ = [["Jakie twarde fakty temu przeczą?","Fakty, nie uczucia. Co zobaczy
   ["Co robię i czuję w ciele, kiedy w to wierzę?",""],
   ["Jaka wersja jest bardziej prawdopodobna?","Nie „pozytywna”, tylko bliższa faktom."]];
 const BQ_SHORT = ["Fakty przeciw","Przyjacielowi","Ciało i zachowanie","Bardziej prawdopodobne"];
-let belCache = null, belStatsCache = null, belPicking = false, krView = "", krMin = 10;
+let belCache = null, belStatsCache = null, belPicking = false, belCur = 0, krView = "", krMin = 10;
 function belBase(){
   if (belCache) return belCache;
   const c = lsGet("app:beliefs") || {};
@@ -1606,12 +1631,12 @@ function belStats(){
   const st = {};
   dayKeys().forEach(k=>{
     const d = k.slice(4)===current ? data : normalize(lsGet(k));
-    d.events.forEach(e=>{
-      const b = e.bel; if (!b || !b.id) return;
+    d.events.forEach(e=>e.bels.forEach(b=>{
+      if (!b.id) return;
       const s = st[b.id] || (st[b.id] = {n:0, a:null, b:null});
       s.n++; if (s.a==null && b.p0!=null) s.a = b.p0;
       const p = b.p1!=null ? b.p1 : b.p0; if (p!=null) s.b = p;
-    });
+    }));
   });
   return belStatsCache = st;
 }
@@ -1624,36 +1649,81 @@ function fillStep4(){
   $("belIn").value = ""; $("valBox").hidden = true; $("valBtn").setAttribute("aria-expanded","false");
   renderBel();
 }
+function curBel(){
+  const a = act.bels;
+  if (belCur >= a.length) belCur = Math.max(0, a.length-1);
+  return a[belCur] || null;
+}
 function renderBel(){
-  const pick = !belHas(act.bel) || !act.bel.t.trim() || belPicking;
+  const pick = !act.bels.length || belPicking;
   $("belIn").hidden = !pick; $("belOpts").hidden = !pick; $("belWork").hidden = pick;
+  renderBelTabs(pick);
   if (pick) renderBelOpts(); else renderBelWork();
 }
+/* zakładki: przekonania tego wpisu (numer, treść, wiara przed → po) i „＋ Kolejne” */
+function renderBelTabs(pick){
+  const box = $("belTabs"), a = act.bels;
+  box.innerHTML = ""; box.hidden = !a.length;
+  a.forEach((b,i)=>{
+    const t = document.createElement("button"); t.type = "button"; t.className = "btab";
+    t.setAttribute("aria-pressed", String(!pick && i===belCur));
+    const st = b.p0!=null ? b.p0+(b.p1!=null ? "→"+b.p1 : "")+"%" : b.q.some(x=>x.trim()) ? "✎" : "";
+    t.innerHTML = '<span class="bn">'+(i+1)+'</span><span class="bt">'+esc(b.t)+'</span>'+(st ? "<small>"+st+"</small>" : "");
+    t.setAttribute("aria-label", "Przekonanie "+(i+1)+": "+b.t+(st && st!=="✎" ? ", wiara "+st : ""));
+    t.onclick = ()=>{ belCur = i; belPicking = false; renderBel(); };
+    box.appendChild(t);
+  });
+  if (!pick && a.length < BEL_MAX){
+    const p = document.createElement("button"); p.type = "button"; p.className = "btab add"; p.id = "belMore"; p.textContent = "＋ Kolejne";
+    p.onclick = ()=>{ belPicking = true; renderBel(); try{ $("belIn").focus(); }catch(e){} };
+    box.appendChild(p);
+  }
+}
 function renderBelOpts(){
-  const typed = $("belIn").value.trim(), f = fold(typed), st = belStats(), base = belBase().list;
-  const items = base.filter(x=>!f || fold(x.t).includes(f)).sort((a,b)=>((st[b.id]||{}).n||0)-((st[a.id]||{}).n||0));
+  const typed = $("belIn").value.trim(), f = fold(typed), st = belStats(), base = belBase().list, a = act.bels;
+  const items = base.filter(x=>!f || fold(x.t).includes(f)).sort((p,q)=>((st[q.id]||{}).n||0)-((st[p.id]||{}).n||0));
   const box = $("belOpts"); box.innerHTML = "";
+  if (a.length){
+    const g = document.createElement("button"); g.type = "button"; g.className = "btn main wide"; g.id = "belGo";
+    g.textContent = a.length===1 ? "Rozpisz przekonanie ›" : "Rozpisz przekonania ("+a.length+") ›";
+    g.onclick = ()=>{ const i = a.findIndex(b=>!belWorked(b)); belCur = i<0 ? 0 : i; belPicking = false; renderBel(); };
+    box.appendChild(g);
+  }
   const opt = (t, sub, fn, cls)=>{
     const b = document.createElement("button"); b.type = "button"; b.className = "bopt"+(cls ? " "+cls : "");
-    b.innerHTML = esc(t)+(sub ? "<small>"+esc(sub)+"</small>" : ""); b.onclick = fn; box.appendChild(b);
+    b.innerHTML = esc(t)+(sub ? "<small>"+esc(sub)+"</small>" : ""); b.onclick = fn;
+    if (cls==="on") b.setAttribute("aria-pressed","true"); else if (cls!=="new") b.setAttribute("aria-pressed","false");
+    box.appendChild(b);
   };
-  if (typed && !base.some(x=>fold(x.t)===f)) opt("＋ Moje: „"+typed+"”", "nowe przekonanie, do bazy dodasz je jednym dotknięciem", ()=>pickBel({id:"", t:typed}), "new");
+  if (typed && !base.some(x=>fold(x.t)===f) && !a.some(b=>fold(b.t)===f))
+    opt("＋ Moje: „"+typed+"”", "nowe przekonanie, do bazy dodasz je jednym dotknięciem", ()=>belToggle({id:"", t:typed}), "new");
   const lim = f ? 8 : 6;
   items.slice(0, lim).forEach(x=>{
-    const s = st[x.id];
-    opt(x.t, [trapName(x.z), s ? "użyte "+s.n+"×" : ""].filter(Boolean).join(" · "), ()=>pickBel(x));
+    const s = st[x.id], on = belIdx(x)>=0;
+    opt((on ? "✓ " : "")+x.t, [on ? "w tym wpisie" : "", trapName(x.z), s ? "użyte "+s.n+"×" : ""].filter(Boolean).join(" · "), ()=>belToggle(x), on ? "on" : "");
   });
   if (items.length > lim){ const p = document.createElement("p"); p.className = "bhint"; p.textContent = "Wpisz słowo, żeby znaleźć inne (w bazie: "+base.length+")."; box.appendChild(p); }
+  if (!a.length && !typed){ const p = document.createElement("p"); p.className = "bhint"; p.textContent = "Możesz zaznaczyć kilka."; box.appendChild(p); }
 }
 $("belIn").addEventListener("input", renderBelOpts);
 $("belIn").addEventListener("keydown", e=>{ if (e.key==="Enter"){ e.preventDefault(); const b = $("belOpts").querySelector(".bopt"); if (b) b.click(); } });
-function pickBel(x){
-  const old = act.bel;
-  act.bel = {id:x.id, t:x.t, p0:old ? old.p0 : null, p1:old ? old.p1 : null, q:old ? old.q : ["","","",""]};
-  belPicking = false; syncAct(); queueSave(); paintFlow(); renderBel();
+function belIdx(x){ return act.bels.findIndex(b=>x.id ? b.id===x.id : fold(b.t)===fold(x.t)); }
+/* dotknięcie na liście: zaznacza przekonanie (lista zostaje, można zaznaczyć kilka); ponowne dotknięcie odznacza,
+   a jeśli przekonanie jest już rozpisane (wiara albo odpowiedzi), przechodzi do niego zamiast kasować */
+function belToggle(x){
+  const a = act.bels, i = belIdx(x);
+  if (i>=0){
+    if (belWorked(a[i])){ belCur = i; belPicking = false; }
+    else { a.splice(i, 1); if (belCur >= a.length) belCur = Math.max(0, a.length-1); }
+  } else {
+    if (a.length >= BEL_MAX){ toast("W jednym wpisie najwyżej "+BEL_MAX+" przekonań"); return; }
+    a.push({id:x.id, t:x.t.trim().slice(0,200), p0:null, p1:null, q:["","","",""]});
+    $("belIn").value = ""; belPicking = true;
+  }
+  syncAct(); queueSave(); paintFlow(); renderBel();
 }
 function pctSet(n){
-  const b = act.bel, v = n===0 ? b.p0 : b.p1, r = $(n===0 ? "belP0" : "belP1");
+  const b = curBel(), v = n===0 ? b.p0 : b.p1, r = $(n===0 ? "belP0" : "belP1");
   r.value = v==null ? 50 : v; $(n===0 ? "belP0o" : "belP1o").textContent = v==null ? "–" : v+"%";
   $(n===0 ? "p0W" : "p1W").classList.toggle("unset", v==null);
   const d = $("belDelta"), ok = b.p0!=null && b.p1!=null;
@@ -1662,27 +1732,32 @@ function pctSet(n){
     : b.p1===b.p0 ? ". Bez zmian to normalne: stare przekonania słabną stopniowo." : ".");
 }
 ["belP0","belP1"].forEach((id,n)=>$(id).addEventListener("input", ()=>{
-  if (!act || !act.bel) return;
-  act.bel[n===0 ? "p0" : "p1"] = Number($(id).value); pctSet(n); queueSave();
+  const b = act && curBel(); if (!b) return;
+  b[n===0 ? "p0" : "p1"] = Number($(id).value); pctSet(n); renderBelTabs(false); queueSave();
 }));
 function renderBelWork(){
-  const b = act.bel, it = belItem(b.id), sel = $("belSel");
+  const b = curBel(), it = belItem(b.id), sel = $("belSel");
   sel.innerHTML = "<b>„"+esc(b.t)+"”"+(it && TRAPS[it.z] ? '<span class="trap">Pułapka: '+esc(TRAPS[it.z][0])+" – "+esc(TRAPS[it.z][1])+"</span>" : "")+"</b>";
   if (!it){
     const a = document.createElement("button"); a.type = "button"; a.className = "mini"; a.id = "belToBase"; a.textContent = "＋ Do bazy";
     a.onclick = ()=>{ const n = belAdd(b.t, ""); b.id = n.id; queueSave(); renderBelWork(); toast("Dodano do Twoich przekonań"); };
     sel.appendChild(a);
   }
-  const ch = document.createElement("button"); ch.type = "button"; ch.className = "mini"; ch.id = "belChange"; ch.textContent = "Zmień";
-  ch.onclick = ()=>{ belPicking = true; renderBel(); $("belIn").focus(); };
-  sel.appendChild(ch);
+  /* usuń z wpisu (nie z bazy); rozpisane przekonanie wymaga drugiego dotknięcia */
+  const rm = document.createElement("button"); rm.type = "button"; rm.className = "mini"; rm.id = "belRm"; rm.textContent = "Usuń";
+  rm.onclick = ()=>{
+    if (belWorked(b) && rm.dataset.sure!=="1"){ rm.dataset.sure = "1"; rm.textContent = "Na pewno usunąć?"; return; }
+    act.bels.splice(act.bels.indexOf(b), 1); if (belCur >= act.bels.length) belCur = Math.max(0, act.bels.length-1);
+    syncAct(); queueSave(); paintFlow(); renderBel();
+  };
+  sel.appendChild(rm);
   pctSet(0); pctSet(1);
   const qs = $("belQs"); qs.innerHTML = "";
   BQ.forEach((q,k)=>{
     const w = document.createElement("div"); w.className = "kq";
     w.innerHTML = '<label class="ql" for="bq'+k+'">'+esc(q[0])+(q[1] ? "<small>"+esc(q[1])+"</small>" : "")+"</label>";
     const ta = document.createElement("textarea"); ta.id = "bq"+k; ta.value = b.q[k];
-    ta.addEventListener("input", ()=>{ b.q[k] = ta.value; syncAct(); queueSave(); paintFlow(); });
+    ta.addEventListener("input", ()=>{ const had = b.q.some(x=>x.trim()); b.q[k] = ta.value; syncAct(); queueSave(); paintFlow(); if (had !== b.q.some(x=>x.trim())) renderBelTabs(false); });
     const chips = document.createElement("div"); chips.className = "kchips";
     const chip = (t, fn, lab)=>{ const c = document.createElement("button"); c.type = "button"; c.className = "kchip"; c.textContent = t; if (lab) c.setAttribute("aria-label", lab); c.onclick = fn; chips.appendChild(c); };
     const add = t=>{ b.q[k] = (b.q[k].trim() ? b.q[k].trim()+"\n" : "")+t; ta.value = b.q[k]; syncAct(); queueSave(); paintFlow(); };
@@ -2429,8 +2504,13 @@ function renderTrend(){
 }
 
 /* ---------- Raport (historia → PDF / wydruk) ---------- */
-function belText(e){ const b = e.bel; return b && b.t.trim() ? b.t.trim()+(b.p0!=null ? " (wiara "+b.p0+"%"+(b.p1!=null ? " → "+b.p1+"%" : "")+")" : "") : ""; }
-function belAns(e){ return e.bel ? e.bel.q.map((x,i)=>x.trim() ? BQ_SHORT[i]+": "+x.trim() : "").filter(Boolean).join("\n") : ""; }
+function belLine(b){ return b.t.trim() ? b.t.trim()+(b.p0!=null ? " (wiara "+b.p0+"%"+(b.p1!=null ? " → "+b.p1+"%" : "")+")" : "") : ""; }
+function belQA(b){ return b.q.map((x,i)=>x.trim() ? BQ_SHORT[i]+": "+x.trim() : "").filter(Boolean).join("\n"); }
+/* pola raportu: przy kilku przekonaniach numerowane „Przekonanie 1”, „Sprawdzenie 1”… */
+function belFields(e){
+  const a = e.bels.filter(belHas), m = a.length>1;
+  return a.flatMap((b,i)=>[["Przekonanie"+(m ? " "+(i+1) : ""), belLine(b)], ["Sprawdzenie"+(m ? " "+(i+1) : ""), belQA(b)]]);
+}
 function krText(e){
   const k = e.krok; if (!krHas(k)) return "";
   return k.typ==="plan" ? "Plan: jeśli "+k.a.trim()+", to "+k.b.trim()
@@ -2457,7 +2537,7 @@ function reportBody(from, to, skipZero){
     });
     evs.forEach((e,j)=>{
       const f = [["Sytuacja",e.sit],["Myśli",e.th],["Emocje",evEmoText(e)],["Ciało",bodyText(e.body)],["Zachowanie",e.beh],
-        ["Przekonanie",belText(e)],["Sprawdzenie",belAns(e)],["Jeden krok",krText(e)]].filter(x=>x[1].trim());
+        ...belFields(e),["Jeden krok",krText(e)]].filter(x=>x[1].trim());
       html += '<div class="rev"><div class="evh">Sytuacja '+(j+1)+(e.t ? ' · '+esc(e.t) : '')+'</div>'+
         f.map(x=>'<div class="cm"><b>'+x[0]+':</b> '+esc(x[1].trim()).replace(/\n/g,"<br>")+'</div>').join("")+'</div>';
     });
@@ -2526,9 +2606,13 @@ function csvText(from, to, skipZero){
       if (c || (v!=null && (v>0 || !skipZero))) rows.push([date,"",kind,n,v==null?"":v,v==null?"":SCALE[v],c,"","","",""]); };
     EMOTIONS.forEach((n,i)=>rate("ocena", n, d.ratings[i], d.comments[i]));
     d.customs.forEach(c=>rate("własne uczucie", (c.n||"").trim()||"(własne uczucie)", c.v, c.c));
-    d.events.filter(evHas).forEach(e=>rows.push([date, e.t||"", "sytuacja", evEmoText(e), "", "", "",
-      e.sit.trim(), e.th.trim(), bodyText(e.body), e.beh.trim(), "", "", "",
-      e.bel ? e.bel.t.trim() : "", e.bel && e.bel.p0!=null ? e.bel.p0 : "", e.bel && e.bel.p1!=null ? e.bel.p1 : "", belAns(e).replace(/\n/g," | "), krText(e)]));
+    /* pierwsze przekonanie w wierszu sytuacji, kolejne w osobnych wierszach „przekonanie” (liczby wiary zostają liczbami) */
+    const bc = b => b ? [b.t.trim(), b.p0!=null ? b.p0 : "", b.p1!=null ? b.p1 : "", belQA(b).replace(/\n/g," | ")] : ["","","",""];
+    d.events.filter(evHas).forEach(e=>{
+      const bs = e.bels.filter(belHas);
+      rows.push([date, e.t||"", "sytuacja", evEmoText(e), "", "", "", e.sit.trim(), e.th.trim(), bodyText(e.body), e.beh.trim(), "", "", "", ...bc(bs[0]), krText(e)]);
+      bs.slice(1).forEach(b=>rows.push([date, e.t||"", "przekonanie", "", "", "", "", "", "", "", "", "", "", "", ...bc(b), ""]));
+    });
     if (manHas(d.man)) rows.push([date,"","man cave","","","","","","","","",
       manAll().filter(x=>d.man.c.includes(x[0])).map(x=>x[2]).join(", "), d.man.r||"", labNmol(d.man.lab) ? fnum(labNmol(d.man.lab),2) : ""]);
   }
