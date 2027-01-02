@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dziennik emocji</title>
-<meta name="build" content="2027-01-02 17:39|34f68dbb769e">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+V2kK0dFAGdaQqd/Fk5TCWT5TTjYZ3+yyyZd9+WmUvg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="2027-01-02 17:52|f56ff4990e75">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cALaNNhnPTGwZl078wfbXYtIpCmMhquWt9wtqJwbhvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F2F2F7">
@@ -2723,7 +2723,10 @@ function garminStatusText(){
   const d = dev.map(x=>String(x.n||"zegarek")+(x.a==="nie" ? " – brak aplikacji Man cave" : x.c ? "" : " (poza zasięgiem)")).join(", ");
   /* oba kierunki osobno, żeby było widać, który nie działa; ms = wynik ostatniej wysyłki (SUCCESS albo FAILURE_…) */
   const bad = s.ms && s.ms!=="SUCCESS" ? " · błąd wysyłki: "+String(s.ms).replace("FAILURE_","").toLowerCase() : "";
-  return d+" · z zegarka: "+(s.last ? fmtWhen(s.last) : "jeszcze nic")+" · na zegarek: "+(s.sent ? fmtWhen(s.sent) : "jeszcze nic")+bad;
+  /* diagnostyka (od v1.18): którą drogą telefon słucha zegarka, ile wiadomości przyszło od startu, ostatni błąd */
+  const diag = s.mode ? " · odbiór: "+s.mode+" ("+(s.rx||0)+")" : "";
+  const er = s.err ? " · "+String(s.err).slice(0,80) : "";
+  return d+" · z zegarka: "+(s.last ? fmtWhen(s.last) : "jeszcze nic")+" · na zegarek: "+(s.sent ? fmtWhen(s.sent) : "jeszcze nic")+bad+diag+er;
 }
 $("setGar").onclick = ()=>{
   flushSave(); garminPull(); garminPush(true);
